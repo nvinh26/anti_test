@@ -146,17 +146,17 @@ export function SpeedChallengeView({
     return (
       <div className="speed-view">
         <section className="paper-card speed-intro-card">
-          <div className="icon-tile" style={{ width: 64, height: 64, background: 'var(--brand-amber-soft)' }}>
-            <NavIcon name="speed" size={32} />
+          <div className="icon-tile" style={{ width: 60, height: 60, background: 'var(--brand-amber-soft)', color: 'var(--brand-amber)' }}>
+            <NavIcon name="speed" size={30} />
           </div>
           <div>
             <h1>Đua Tốc Độ 60 Giây</h1>
-            <p className="hero-lead" style={{ marginTop: 8 }}>
+            <p className="section-sub" style={{ marginTop: 8, maxWidth: 460 }}>
               Chọn nhanh đáp án trong 60 giây. Trả lời đúng liên tiếp 3 câu được <strong>×2 điểm</strong>, từ 5 câu trở lên được <strong>×3 điểm</strong>!
             </p>
           </div>
 
-          <div className="grade-tabs" style={{ width: '100%' }}>
+          <div className="speed-grade-grid">
             {GRADES.map((g) => (
               <button
                 key={g.grade}

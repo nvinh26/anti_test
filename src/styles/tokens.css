@@ -1,101 +1,93 @@
 :root {
-  /* Crisp Sunlit Meadow Palette */
-  --bg-paper: hsl(148, 28%, 95%);
+  /* Luminous Modern Alabaster System (Brilliant.org × Duolingo) */
+  --bg-canvas: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-subtle: hsl(146, 22%, 91%);
-  --bg-tray: #fbf9f3;
+  --bg-muted: #f1f5f9;
+  --bg-subtle: #e2e8f0;
 
-  --ink-primary: hsl(212, 32%, 17%);
-  --ink-secondary: hsl(212, 16%, 41%);
-  --ink-muted: hsl(212, 12%, 52%);
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-subtle: rgba(15, 23, 42, 0.13);
+
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
 
   /* Core Brand Accents */
-  --brand-green: #1e9e63;
-  --brand-green-hover: #198c57;
-  --brand-green-dark: #157749;
-  --brand-green-soft: #e6f7ee;
-  --brand-green-ink: #11623b;
+  --brand-green: #10b981;
+  --brand-green-hover: #0ea572;
+  --brand-green-lip: #059669;
+  --brand-green-soft: #ecfdf5;
+  --brand-green-ink: #065f46;
 
-  --brand-amber: #e8890c;
-  --brand-amber-bright: #ffd43b;
-  --brand-amber-hover: #d67c08;
-  --brand-amber-dark: #ba6b05;
-  --brand-amber-soft: #fff3df;
-  --brand-amber-ink: #8f4f00;
+  --brand-amber: #f59e0b;
+  --brand-amber-hover: #e59007;
+  --brand-amber-lip: #d97706;
+  --brand-amber-soft: #fffbeb;
+  --brand-amber-ink: #92400e;
 
-  --brand-sky: #1c7ed6;
-  --brand-sky-hover: #1870bf;
-  --brand-sky-dark: #145ea3;
-  --brand-sky-soft: #e7f3fe;
-  --brand-sky-ink: #10497f;
+  --brand-blue: #2563eb;
+  --brand-blue-hover: #1e56d6;
+  --brand-blue-lip: #1d4ed8;
+  --brand-blue-soft: #eff6ff;
+  --brand-blue-ink: #1e40af;
 
-  --brand-coral: #e25648;
-  --brand-coral-dark: #b83b2f;
-  --brand-coral-soft: #fdeceb;
-  --brand-coral-ink: #9c2b20;
+  --brand-rose: #f43f5e;
+  --brand-rose-hover: #e13250;
+  --brand-rose-lip: #e11d48;
+  --brand-rose-soft: #fff1f2;
+  --brand-rose-ink: #9f1239;
 
-  --border-warm: hsl(150, 18%, 85%);
-  --border-strong: hsl(150, 16%, 76%);
+  --brand-teal: #0d9488;
+  --brand-teal-hover: #0b8278;
+  --brand-teal-lip: #0f766e;
+  --brand-teal-soft: #f0fdfa;
+  --brand-teal-ink: #115e59;
 
-  /* Vivid 5-World Grade Colors */
-  --grade-1: #1e9e63;
-  --grade-1-dark: #157749;
-  --grade-1-soft: #e6f7ee;
-  --grade-1-ink: #11623b;
+  /* Grade 1–5 Refined Accents */
+  --grade-1: #10b981;
+  --grade-1-dark: #059669;
+  --grade-1-soft: #ecfdf5;
+  --grade-1-ink: #065f46;
 
-  --grade-2: #e8890c;
-  --grade-2-dark: #ba6b05;
-  --grade-2-soft: #fff3df;
-  --grade-2-ink: #8f4f00;
+  --grade-2: #f59e0b;
+  --grade-2-dark: #d97706;
+  --grade-2-soft: #fffbeb;
+  --grade-2-ink: #92400e;
 
-  --grade-3: #1c7ed6;
-  --grade-3-dark: #145ea3;
-  --grade-3-soft: #e7f3fe;
-  --grade-3-ink: #10497f;
+  --grade-3: #2563eb;
+  --grade-3-dark: #1d4ed8;
+  --grade-3-soft: #eff6ff;
+  --grade-3-ink: #1e40af;
 
-  --grade-4: #e25648;
-  --grade-4-dark: #b83b2f;
-  --grade-4-soft: #fdeceb;
-  --grade-4-ink: #9c2b20;
+  --grade-4: #f43f5e;
+  --grade-4-dark: #e11d48;
+  --grade-4-soft: #fff1f2;
+  --grade-4-ink: #9f1239;
 
-  --grade-5: #0d8c85;
-  --grade-5-dark: #096560;
-  --grade-5-soft: #e4f6f5;
-  --grade-5-ink: #08504c;
+  --grade-5: #0d9488;
+  --grade-5-dark: #0f766e;
+  --grade-5-soft: #f0fdfa;
+  --grade-5-ink: #115e59;
 
-  /* Typography — locally bundled Vietnamese @fontsource fonts */
-  --font-display: 'Nunito', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  --font-body: 'Be Vietnam Pro', 'Nunito', system-ui, -apple-system, sans-serif;
+  /* Unified Typography */
+  --font-display: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 
   /* Radii */
   --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 22px;
-  --radius-xl: 28px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 26px;
   --radius-pill: 999px;
 
-  /* Crisp Tactile 3D Lip Shadows */
-  --shadow-card: 0 4px 0 hsl(150, 18%, 84%), 0 12px 26px -12px hsla(212, 32%, 17%, 0.14);
-  --shadow-card-hover: 0 6px 0 hsl(150, 18%, 80%), 0 16px 32px -12px hsla(212, 32%, 17%, 0.18);
-  --shadow-hero: 0 6px 0 #115b3a, 0 20px 38px -16px hsla(152, 65%, 18%, 0.42);
-  --shadow-btn: 0 3px 0 var(--border-strong);
-  --shadow-btn-green: 0 4px 0 var(--brand-green-dark);
-  --shadow-btn-amber: 0 4px 0 var(--brand-amber-dark);
-  --shadow-btn-sky: 0 4px 0 var(--brand-sky-dark);
-  --shadow-btn-coral: 0 4px 0 var(--brand-coral-dark);
+  /* Silky Ambient Shadows (Hairline containers, tactile game nodes/CTAs only) */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 2px 6px rgba(15, 23, 42, 0.04), 0 16px 36px -14px rgba(15, 23, 42, 0.11);
+  --shadow-pill: 0 1px 3px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
 
   /* Layout */
-  --container-max: 1080px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-
-  /* Motion */
+  --container-max: 1120px;
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 140ms;
+  --dur-fast: 150ms;
   --dur-med: 240ms;
 }

@@ -67,6 +67,7 @@ export function LessonView({
   const [showHint, setShowHint] = useState(false);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [results, setResults] = useState<Array<'right' | 'wrong'>>([]);
   const [missed, setMissed] = useState<MissedEntry[]>([]);
   const [praise, setPraise] = useState(PRAISE_LIST[0]);
   const [summary, setSummary] = useState<{
@@ -87,6 +88,7 @@ export function LessonView({
       const isRight = checkAnswer(trimmed, currentQ);
       setSelectedChoice(trimmed);
       setStatus(isRight ? 'correct' : 'wrong');
+      setResults((prev) => [...prev, isRight ? 'right' : 'wrong']);
 
       if (isRight) {
         const nextCombo = combo + 1;
@@ -258,7 +260,6 @@ export function LessonView({
     );
   }
 
-  const pct = Math.round(((index + (status !== 'answering' ? 1 : 0)) / total) * 100);
   const allowDecimal =
     currentQ.grade === 5 || currentQ.correctAnswer.includes(',') || currentQ.correctAnswer.includes('.');
 
@@ -270,17 +271,24 @@ export function LessonView({
           <span>Thoát</span>
         </button>
 
-        <div className="lesson-progress-wrap">
-          <div className="lesson-progress-label">
-            <span>
-              Câu {index + 1}/{total}
-            </span>
-            <span className="tabular-nums">Đúng: {score}</span>
-          </div>
-          <div className="progress-track">
-            <div className="progress-fill" style={{ width: `${pct}%` }} />
-          </div>
+        <div className="segment-bar" role="progressbar" aria-label={`Câu ${index + 1} trên ${total}`} aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={total}>
+          {Array.from({ length: total }, (_, i) => {
+            const res = results[i];
+            const cls =
+              res === 'right'
+                ? 'segment-pill is-done-right'
+                : res === 'wrong'
+                  ? 'segment-pill is-done-wrong'
+                  : i === index
+                    ? 'segment-pill is-current'
+                    : 'segment-pill';
+            return <span key={i} className={cls} />;
+          })}
         </div>
+
+        <span className="section-sub tabular-nums" style={{ fontSize: '0.84rem', fontWeight: 700, whiteSpace: 'nowrap' }}>
+          {index + 1}/{total}
+        </span>
 
         {combo >= 2 && (
           <div className="combo-chip tabular-nums" aria-label={`Chuỗi đúng ${combo} câu liên tiếp`}>

@@ -8,20 +8,24 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 2px solid var(--border-warm);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 .header-inner {
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 10px 20px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 16px;
 }
 
 .brand-btn {
@@ -30,45 +34,50 @@
   gap: 10px;
   background: none;
   border: 0;
-  padding: 4px 6px;
+  padding: 4px 2px;
   border-radius: var(--radius-md);
   flex-shrink: 0;
 }
 
 .brand-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  box-shadow: 0 3px 0 hsl(146, 36%, 80%);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
 }
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 1.24rem;
-  font-weight: 900;
-  color: var(--brand-green-ink);
-  letter-spacing: -0.02em;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--ink-primary);
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
+/* Segmented Floating Pill Navigation */
 .header-nav {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-hairline);
 }
 
 .nav-tab {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
-  min-height: 40px;
+  gap: 6px;
+  padding: 6px 14px;
+  min-height: 34px;
   border-radius: var(--radius-pill);
-  border: 2px solid transparent;
+  border: 0;
   background: transparent;
   font-family: var(--font-display);
-  font-size: 0.96rem;
-  font-weight: 800;
+  font-size: 0.86rem;
+  font-weight: 600;
   color: var(--ink-secondary);
   white-space: nowrap;
   transition:
@@ -78,21 +87,20 @@
 }
 
 .nav-tab:hover {
-  background: var(--bg-subtle);
   color: var(--ink-primary);
 }
 
 .nav-tab.is-active {
-  background: var(--brand-green-soft);
-  color: var(--brand-green-ink);
-  border-color: hsla(152, 68%, 37%, 0.28);
-  box-shadow: 0 2px 0 hsla(152, 68%, 37%, 0.16);
+  background: #fff;
+  color: var(--ink-primary);
+  font-weight: 700;
+  box-shadow: var(--shadow-pill);
 }
 
 .header-stats {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
@@ -100,48 +108,40 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 12px;
+  padding: 5px 10px;
   border-radius: var(--radius-pill);
-  background: var(--bg-surface);
-  border: 2px solid var(--border-warm);
   font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 800;
+  font-size: 0.86rem;
+  font-weight: 700;
   white-space: nowrap;
 }
 
 .stat-chip-star {
   color: var(--brand-amber-ink);
   background: var(--brand-amber-soft);
-  border-color: hsla(34, 90%, 48%, 0.34);
 }
 
 .stat-chip-streak {
-  color: var(--brand-coral-ink);
-  background: var(--brand-coral-soft);
-  border-color: hsla(5, 72%, 58%, 0.3);
+  color: var(--brand-rose-ink);
+  background: var(--brand-rose-soft);
 }
 
 .sound-btn {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
-  border: 2px solid var(--border-warm);
-  background: var(--bg-surface);
+  border: 0;
+  background: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-secondary);
-  transition: background-color var(--dur-fast), transform var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast);
 }
 
 .sound-btn:hover {
-  background: var(--bg-subtle);
+  background: var(--bg-muted);
   color: var(--ink-primary);
-}
-
-.sound-btn:active {
-  transform: scale(0.94);
 }
 
 .app-main {
@@ -149,17 +149,18 @@
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 22px 20px 44px;
+  padding: 28px 24px 56px;
 }
 
 .app-footer {
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 14px 20px 28px;
+  padding: 18px 24px 32px;
   text-align: center;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: var(--ink-muted);
+  border-top: 1px solid var(--border-hairline);
 }
 
 .mobile-nav {
@@ -167,30 +168,43 @@
 }
 
 @media (max-width: 820px) {
+  .app-header {
+    height: 58px;
+  }
+
   .header-nav {
     display: none;
   }
 
   .header-inner {
-    padding: 9px 14px;
+    padding: 0 16px;
     gap: 8px;
   }
 
   .brand-title {
-    font-size: 1.08rem;
+    font-size: 0.98rem;
+  }
+
+  .brand-logo {
+    width: 30px;
+    height: 30px;
+  }
+
+  .header-stats {
+    gap: 6px;
   }
 
   .stat-chip {
-    padding: 4px 9px;
-    font-size: 0.84rem;
+    padding: 4px 8px;
+    font-size: 0.8rem;
   }
 
   .app-main {
-    padding: 14px 14px 92px;
+    padding: 18px 16px 96px;
   }
 
   .app-footer {
-    padding-bottom: 88px;
+    padding-bottom: 92px;
   }
 
   .mobile-nav {
@@ -202,33 +216,31 @@
     right: 0;
     bottom: 0;
     z-index: 45;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(12px);
-    border-top: 2px solid var(--border-warm);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border-hairline);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-nav .nav-tab {
     flex-direction: column;
-    gap: 2px;
+    gap: 3px;
     padding: 6px 4px;
     min-height: 52px;
     border-radius: 14px;
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     justify-content: center;
+  }
+
+  .mobile-nav .nav-tab.is-active {
+    background: var(--brand-green-soft);
+    color: var(--brand-green-ink);
+    box-shadow: none;
   }
 }
 
 @media (max-width: 420px) {
-  .brand-title {
-    font-size: 0.98rem;
-  }
-
-  .brand-logo {
-    width: 32px;
-    height: 32px;
-  }
-
   .stat-chip-streak .stat-label-text {
     display: none;
   }

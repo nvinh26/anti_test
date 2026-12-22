@@ -11,10 +11,10 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: 'home' | 'speed' | 'tools' | 'progress' }[] = [
-  { id: 'home', label: 'Học tập', icon: 'home' },
-  { id: 'speed', label: 'Đua tốc độ', icon: 'speed' },
+  { id: 'home', label: 'Lộ trình', icon: 'home' },
+  { id: 'speed', label: 'Tốc độ', icon: 'speed' },
   { id: 'tools', label: 'Cửu chương', icon: 'tools' },
-  { id: 'progress', label: 'Tiến độ', icon: 'progress' },
+  { id: 'progress', label: 'Thành tích', icon: 'progress' },
 ];
 
 export function Header({

@@ -3,6 +3,7 @@ import type { GradeLevel, Question } from '../types/math';
 import { checkAnswer, simplifyFraction } from './mathUtils';
 import {
   ALL_TOPIC_IDS,
+  generatePreviewQuestion,
   generateQuestion,
   generateSpeedQuestion,
   generateTableQuiz,
@@ -81,6 +82,21 @@ describe('speed challenge and multiplication table quizzes', () => {
       expect(quiz).toHaveLength(8);
       for (const q of quiz) {
         expect(q.options).toHaveLength(4);
+        expect(q.options).toContain(q.correctAnswer);
+        expect(checkAnswer(q.correctAnswer, q)).toBe(true);
+      }
+    }
+  });
+
+  it('generates visual 4-choice preview questions for grades 1..5', () => {
+    const grades: GradeLevel[] = [1, 2, 3, 4, 5];
+    for (const g of grades) {
+      for (let i = 0; i < 10; i += 1) {
+        const q = generatePreviewQuestion(g);
+        expect(q.mode).toBe('choice');
+        expect(q.visual.kind).not.toBe('none');
+        expect(q.options).toHaveLength(4);
+        expect(new Set(q.options).size).toBe(4);
         expect(q.options).toContain(q.correctAnswer);
         expect(checkAnswer(q.correctAnswer, q)).toBe(true);
       }

@@ -28,50 +28,42 @@ export function ProgressView({ progress, onReset }: ProgressViewProps) {
       </div>
 
       <section className="overview-stats-grid" aria-label="Thống kê tổng quan">
-        <div className="overview-stat-card stat-card-amber">
-          <div className="icon-tile icon-tile-solid" style={{ background: '#E8890C' }}>
-            <StarIcon filled monoWhite size={24} />
+        <div className="overview-stat-card">
+          <div className="stat-medallion" style={{ background: 'var(--brand-amber-soft)' }}>
+            <StarIcon filled size={22} />
           </div>
           <div className="overview-stat-body">
-            <span className="overview-stat-val" style={{ color: 'var(--brand-amber-ink)' }}>
-              {progress.totalStars}
-            </span>
+            <span className="overview-stat-val">{progress.totalStars}</span>
             <span className="overview-stat-label">Tổng sao vàng</span>
           </div>
         </div>
 
-        <div className="overview-stat-card stat-card-green">
-          <div className="icon-tile icon-tile-solid" style={{ background: '#1E9E63' }}>
-            <NavIcon name="book" size={22} />
+        <div className="overview-stat-card">
+          <div className="stat-medallion" style={{ background: 'var(--brand-green-soft)', color: 'var(--brand-green)' }}>
+            <NavIcon name="book" size={20} />
           </div>
           <div className="overview-stat-body">
-            <span className="overview-stat-val" style={{ color: 'var(--brand-green-ink)' }}>
-              {progress.totalAnswered}
-            </span>
+            <span className="overview-stat-val">{progress.totalAnswered}</span>
             <span className="overview-stat-label">Câu đã luyện</span>
           </div>
         </div>
 
-        <div className="overview-stat-card stat-card-sky">
-          <div className="icon-tile icon-tile-solid" style={{ background: '#1C7ED6' }}>
-            <NavIcon name="progress" size={22} />
+        <div className="overview-stat-card">
+          <div className="stat-medallion" style={{ background: 'var(--brand-blue-soft)', color: 'var(--brand-blue)' }}>
+            <NavIcon name="progress" size={20} />
           </div>
           <div className="overview-stat-body">
-            <span className="overview-stat-val" style={{ color: 'var(--brand-sky-ink)' }}>
-              {accuracy}%
-            </span>
+            <span className="overview-stat-val">{accuracy}%</span>
             <span className="overview-stat-label">Tỉ lệ làm đúng</span>
           </div>
         </div>
 
-        <div className="overview-stat-card stat-card-coral">
-          <div className="icon-tile icon-tile-solid" style={{ background: '#E25648' }}>
-            <FlameIcon monoWhite size={23} />
+        <div className="overview-stat-card">
+          <div className="stat-medallion" style={{ background: 'var(--brand-rose-soft)' }}>
+            <FlameIcon size={20} />
           </div>
           <div className="overview-stat-body">
-            <span className="overview-stat-val" style={{ color: 'var(--brand-coral-ink)' }}>
-              {progress.streakDays} ngày
-            </span>
+            <span className="overview-stat-val">{progress.streakDays} ngày</span>
             <span className="overview-stat-label">Kỷ lục tốc độ: {bestSpeed} điểm</span>
           </div>
         </div>

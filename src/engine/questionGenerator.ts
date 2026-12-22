@@ -1168,3 +1168,105 @@ export function generateSpeedQuestion(grade: GradeLevel): Question {
     explanation: `${a} ${isMul ? '×' : '+'} ${b} = ${formatVNNumber(ans, 0)}.`,
   };
 }
+
+/**
+ * Generates a crisp visual 4-choice interactive puzzle tailored to the selected grade
+ * for the live homepage HeroDemoCard.
+ */
+export function generatePreviewQuestion(grade: GradeLevel): Question {
+  const topicByGrade: Record<GradeLevel, string> = {
+    1: 'g1-add-sub-10',
+    2: 'g2-mul-2-5',
+    3: 'g3-perimeter-area',
+    4: 'g4-fractions-intro',
+    5: 'g5-percent',
+  };
+  const targetTopic = topicByGrade[grade];
+  for (let i = 0; i < 30; i += 1) {
+    const q = generateQuestion(targetTopic);
+    if (
+      q.mode === 'choice' &&
+      q.visual.kind !== 'none' &&
+      q.options &&
+      q.options.length === 4 &&
+      new Set(q.options).size === 4
+    ) {
+      return q;
+    }
+  }
+  // Deterministic fallback guaranteed to be visual + 4-choice
+  if (grade === 1) {
+    return {
+      id: uid('prev1'),
+      topicId: 'g1-add-sub-10',
+      grade: 1,
+      mode: 'choice',
+      prompt: '4 + 3 = ?',
+      visual: { kind: 'ten-frame', total: 10, firstCount: 4, operation: 'add', secondCount: 3 },
+      options: ['6', '7', '8', '9'],
+      correctAnswer: '7',
+      hint: 'Đếm 4 chấm xanh và 3 chấm vàng.',
+      explanation: '4 + 3 = 7 chấm tròn.',
+    };
+  }
+  if (grade === 2) {
+    return {
+      id: uid('prev2'),
+      topicId: 'g2-mul-2-5',
+      grade: 2,
+      mode: 'choice',
+      prompt: '3 × 4 = ?',
+      visual: { kind: 'equal-groups', groups: 3, perGroup: 4, mode: 'mul', icon: 'star' },
+      options: ['10', '12', '14', '16'],
+      correctAnswer: '12',
+      hint: '3 nhóm, mỗi nhóm 4 ngôi sao.',
+      explanation: '4 + 4 + 4 = 12.',
+    };
+  }
+  if (grade === 3) {
+    return {
+      id: uid('prev3'),
+      topicId: 'g3-perimeter-area',
+      grade: 3,
+      mode: 'choice',
+      prompt: 'Diện tích hình chữ nhật 6 cm × 4 cm là?',
+      visual: {
+        kind: 'geometry',
+        shape: 'rectangle',
+        dims: { width: '6 cm', height: '4 cm' },
+        showGrid: { cols: 6, rows: 4 },
+      },
+      options: ['20', '24', '26', '28'],
+      correctAnswer: '24',
+      unitLabel: 'cm²',
+      hint: 'Lấy chiều dài nhân chiều rộng.',
+      explanation: '6 × 4 = 24 cm².',
+    };
+  }
+  if (grade === 4) {
+    return {
+      id: uid('prev4'),
+      topicId: 'g4-fractions-intro',
+      grade: 4,
+      mode: 'choice',
+      prompt: 'Phần tô màu biểu thị phân số nào?',
+      visual: { kind: 'fraction', items: [{ numerator: 3, denominator: 4, style: 'pie' }] },
+      options: [fracToken(1, 4), fracToken(2, 4), fracToken(3, 4), fracToken(3, 5)],
+      correctAnswer: fracToken(3, 4),
+      hint: '3 phần tô màu trên tổng 4 phần.',
+      explanation: `Hình chia 4 phần bằng nhau, tô màu 3 phần → ${fracToken(3, 4)}.`,
+    };
+  }
+  return {
+    id: uid('prev5'),
+    topicId: 'g5-percent',
+    grade: 5,
+    mode: 'choice',
+    prompt: 'Tìm 25% của 80:',
+    visual: { kind: 'percent-grid', percent: 25 },
+    options: ['15', '20', '25', '30'],
+    correctAnswer: '20',
+    hint: '25% tương ứng với chia cho 4.',
+    explanation: '80 × 25 ÷ 100 = 20.',
+  };
+}

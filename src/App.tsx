@@ -116,6 +116,8 @@ export function App() {
               <HomeView
                 selectedGrade={progress.selectedGrade}
                 progress={progress}
+                soundEnabled={progress.soundEnabled}
+                onRecordAnswer={recordAnswer}
                 onSelectGrade={handleSelectGrade}
                 onStartTopic={startTopicLesson}
                 onOpenTheory={(t) => {
