@@ -4,13 +4,19 @@ import { checkAnswer } from '../engine/mathUtils';
 import { generatePreviewQuestion } from '../engine/questionGenerator';
 import type { GradeLevel, Question } from '../types/math';
 import { playClickSound, playCorrectSound, playWrongSound } from '../utils/sound';
+import { mathPromptToSpeechText, speakVietnamese, stopSpeaking } from '../utils/speech';
+import { NavIcon } from './Icons';
 import { MathText } from './MathText';
 import { MathVisual } from './MathVisual';
 
 interface HeroDemoCardProps {
   grade: GradeLevel;
   soundEnabled: boolean;
-  onRecordAnswer: (isCorrect: boolean, combo: number) => void;
+  onRecordAnswer: (
+    isCorrect: boolean,
+    combo: number,
+    failed?: { question: Question; wrongAnswer: string },
+  ) => void;
 }
 
 export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCardProps) {
@@ -22,10 +28,15 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
   const gradeMeta = getGradeMeta(grade);
 
   const refresh = () => {
+    stopSpeaking();
     playClickSound(soundEnabled);
     setQuestion(generatePreviewQuestion(grade));
     setPicked(null);
     setStatus('idle');
+  };
+
+  const handleSpeak = () => {
+    speakVietnamese(mathPromptToSpeechText(question.prompt, question.subPrompt));
   };
 
   const handlePick = (opt: string) => {
@@ -41,7 +52,7 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
     } else {
       setStreak(0);
       playWrongSound(soundEnabled);
-      onRecordAnswer(false, 0);
+      onRecordAnswer(false, 0, { question, wrongAnswer: opt });
     }
   };
 
@@ -58,19 +69,31 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
         <span className="hero-demo-badge">
           Thử nhanh · {gradeMeta.label}
         </span>
-        <button
-          id="btn-hero-refresh"
-          type="button"
-          className="hero-demo-refresh"
-          onClick={refresh}
-          aria-label="Đổi câu hỏi thử nhanh"
-          title="Đổi câu mới"
-        >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 11-2.64-6.36" />
-            <path d="M21 3v6h-6" />
-          </svg>
-        </button>
+        <div style={{ display: 'flex', gap: 6 }}>
+          <button
+            id="btn-hero-speak"
+            type="button"
+            className="hero-demo-refresh"
+            onClick={handleSpeak}
+            aria-label="Đọc đề câu hỏi"
+            title="Đọc đề"
+          >
+            <NavIcon name="speaker" size={15} />
+          </button>
+          <button
+            id="btn-hero-refresh"
+            type="button"
+            className="hero-demo-refresh"
+            onClick={refresh}
+            aria-label="Đổi câu hỏi thử nhanh"
+            title="Đổi câu mới"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 11-2.64-6.36" />
+              <path d="M21 3v6h-6" />
+            </svg>
+          </button>
+        </div>
       </div>
 
       <div className="hero-demo-visual">

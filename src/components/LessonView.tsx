@@ -1,40 +1,49 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BADGES } from '../data/badges';
+import { getTopicById } from '../data/curriculum';
 import { checkAnswer } from '../engine/mathUtils';
-import type { GradeLevel, Question } from '../types/math';
+import type { GradeLevel, LessonKind, Question } from '../types/math';
 import {
   playClickSound,
   playCompleteSound,
   playCorrectSound,
   playWrongSound,
 } from '../utils/sound';
+import { mathPromptToSpeechText, speakVietnamese, stopSpeaking } from '../utils/speech';
 import { ConfettiBurst } from './ConfettiBurst';
 import { BadgeIcon, FlameIcon, NavIcon, StarIcon } from './Icons';
 import { MathText } from './MathText';
 import { MathVisual } from './MathVisual';
 import { Numpad } from './Numpad';
+import { Scratchpad } from './Scratchpad';
 
 export interface ActiveLesson {
   topicId: string;
   title: string;
   grade: GradeLevel;
-  kind: 'lesson' | 'table';
+  kind: LessonKind;
   tableNum?: number;
   questions: Question[];
+  mistakeKeys?: string[];
 }
 
 interface LessonViewProps {
   lesson: ActiveLesson;
   soundEnabled: boolean;
-  onRecordAnswer: (isCorrect: boolean, combo: number) => void;
+  onRecordAnswer: (
+    isCorrect: boolean,
+    combo: number,
+    failed?: { question: Question; wrongAnswer: string },
+  ) => void;
   onFinishLesson: (result: {
     topicId: string;
     title: string;
     grade: GradeLevel;
     score: number;
     total: number;
-    kind: 'lesson' | 'table';
-  }) => { starsEarned: number; newBadges: string[] };
+    kind: LessonKind;
+    clearedMistakeKeys?: string[];
+  }) => { starsEarned: number; newBadges: string[]; questBonusStars: number };
   onReplay: () => void;
   onExit: () => void;
 }
@@ -52,6 +61,8 @@ const PRAISE_LIST = [
   'Rất thông minh!',
 ];
 
+const EXAM_SECONDS = 600;
+
 export function LessonView({
   lesson,
   soundEnabled,
@@ -65,19 +76,78 @@ export function LessonView({
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
   const [status, setStatus] = useState<'answering' | 'correct' | 'wrong'>('answering');
   const [showHint, setShowHint] = useState(false);
+  const [showScratchpad, setShowScratchpad] = useState(false);
   const [score, setScore] = useState(0);
   const [combo, setCombo] = useState(0);
   const [results, setResults] = useState<Array<'right' | 'wrong'>>([]);
+  const [topicStats, setTopicStats] = useState<Record<string, { right: number; total: number }>>({});
+  const [clearedKeys, setClearedKeys] = useState<string[]>([]);
   const [missed, setMissed] = useState<MissedEntry[]>([]);
   const [praise, setPraise] = useState(PRAISE_LIST[0]);
+  const [examTimeLeft, setExamTimeLeft] = useState(EXAM_SECONDS);
   const [summary, setSummary] = useState<{
     starsEarned: number;
     newBadges: string[];
+    questBonusStars: number;
     finalScore: number;
   } | null>(null);
 
   const total = lesson.questions.length;
   const currentQ = lesson.questions[index];
+  const scoreRef = useRef(score);
+  const clearedRef = useRef(clearedKeys);
+  const finishedRef = useRef(false);
+
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
+
+  useEffect(() => {
+    clearedRef.current = clearedKeys;
+  }, [clearedKeys]);
+
+  useEffect(() => {
+    return () => stopSpeaking();
+  }, []);
+
+  const finalizeSession = useCallback(() => {
+    if (finishedRef.current) return;
+    finishedRef.current = true;
+    stopSpeaking();
+    const finalScore = scoreRef.current;
+    const outcome = onFinishLesson({
+      topicId: lesson.topicId,
+      title: lesson.title,
+      grade: lesson.grade,
+      score: finalScore,
+      total,
+      kind: lesson.kind,
+      clearedMistakeKeys: lesson.kind === 'review' ? clearedRef.current : undefined,
+    });
+    playCompleteSound(soundEnabled);
+    setSummary({
+      starsEarned: outcome.starsEarned,
+      newBadges: outcome.newBadges,
+      questBonusStars: outcome.questBonusStars,
+      finalScore,
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [lesson, onFinishLesson, soundEnabled, total]);
+
+  useEffect(() => {
+    if (lesson.kind !== 'exam' || summary) return;
+    const id = window.setInterval(() => {
+      setExamTimeLeft((prev) => {
+        if (prev <= 1) {
+          window.clearInterval(id);
+          window.setTimeout(() => finalizeSession(), 0);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [finalizeSession, lesson.kind, summary]);
 
   const handleAnswer = useCallback(
     (raw: string) => {
@@ -89,42 +159,42 @@ export function LessonView({
       setSelectedChoice(trimmed);
       setStatus(isRight ? 'correct' : 'wrong');
       setResults((prev) => [...prev, isRight ? 'right' : 'wrong']);
+      setTopicStats((prev) => {
+        const cur = prev[currentQ.topicId] ?? { right: 0, total: 0 };
+        return {
+          ...prev,
+          [currentQ.topicId]: {
+            right: cur.right + (isRight ? 1 : 0),
+            total: cur.total + 1,
+          },
+        };
+      });
 
       if (isRight) {
         const nextCombo = combo + 1;
         setScore((s) => s + 1);
         setCombo(nextCombo);
         setPraise(PRAISE_LIST[index % PRAISE_LIST.length]);
+        if (lesson.kind === 'review' && lesson.mistakeKeys?.[index]) {
+          setClearedKeys((prev) => [...prev, lesson.mistakeKeys![index]]);
+        }
         playCorrectSound(soundEnabled);
         onRecordAnswer(true, nextCombo);
       } else {
         setCombo(0);
         setMissed((prev) => [...prev, { question: currentQ, userAnswer: trimmed }]);
         playWrongSound(soundEnabled);
-        onRecordAnswer(false, 0);
+        onRecordAnswer(false, 0, { question: currentQ, wrongAnswer: trimmed });
       }
     },
-    [combo, currentQ, index, onRecordAnswer, soundEnabled, status],
+    [combo, currentQ, index, lesson.kind, lesson.mistakeKeys, onRecordAnswer, soundEnabled, status],
   );
 
   const handleNext = useCallback(() => {
+    stopSpeaking();
     playClickSound(soundEnabled);
     if (index + 1 >= total) {
-      const outcome = onFinishLesson({
-        topicId: lesson.topicId,
-        title: lesson.title,
-        grade: lesson.grade,
-        score,
-        total,
-        kind: lesson.kind,
-      });
-      playCompleteSound(soundEnabled);
-      setSummary({
-        starsEarned: outcome.starsEarned,
-        newBadges: outcome.newBadges,
-        finalScore: score,
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      finalizeSession();
       return;
     }
     setIndex((i) => i + 1);
@@ -133,7 +203,12 @@ export function LessonView({
     setStatus('answering');
     setShowHint(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [index, lesson, onFinishLesson, score, soundEnabled, total]);
+  }, [finalizeSession, index, soundEnabled, total]);
+
+  const handleSpeak = () => {
+    if (!currentQ) return;
+    speakVietnamese(mathPromptToSpeechText(currentQ.prompt, currentQ.subPrompt));
+  };
 
   useEffect(() => {
     if (summary) return;
@@ -160,7 +235,8 @@ export function LessonView({
   if (summary) {
     const accuracy = Math.round((summary.finalScore / total) * 100);
     const unlockedDefs = BADGES.filter((b) => summary.newBadges.includes(b.id));
-    const celebrate = accuracy >= 75;
+    const celebrate = accuracy >= 70;
+    const topicBreakdown = Object.entries(topicStats);
 
     return (
       <div className="lesson-view">
@@ -175,7 +251,7 @@ export function LessonView({
           <div>
             <h1>
               {summary.starsEarned === 3
-                ? 'Tuyệt đỉnh! Đúng hết rồi!'
+                ? 'Tuyệt đỉnh! Rất xuất sắc!'
                 : summary.starsEarned === 2
                   ? 'Rất giỏi! Cố thêm chút nữa là 3 sao!'
                   : summary.starsEarned === 1
@@ -200,11 +276,50 @@ export function LessonView({
             </div>
             <div className="summary-stat">
               <div className="summary-stat-val" style={{ color: 'var(--brand-amber-ink)' }}>
-                +{summary.starsEarned + (summary.finalScore >= 1 ? 1 : 0)}
+                +{summary.starsEarned + (summary.finalScore >= 1 ? 1 : 0) + summary.questBonusStars}
               </div>
-              <div className="summary-stat-label">Sao vàng thưởng</div>
+              <div className="summary-stat-label">
+                Sao vàng {summary.questBonusStars > 0 ? `(gồm +${summary.questBonusStars} NV)` : 'thưởng'}
+              </div>
             </div>
           </div>
+
+          {lesson.kind === 'review' && (
+            <div className="new-badges-box" style={{ background: 'var(--brand-green-soft)' }}>
+              <strong style={{ color: 'var(--brand-green-ink)' }}>
+                Đã gỡ {clearedKeys.length} câu khỏi Sổ tay lỗi sai!
+              </strong>
+            </div>
+          )}
+
+          {lesson.kind === 'exam' && topicBreakdown.length > 0 && (
+            <div className="review-list">
+              <h3>Thống kê theo từng chủ đề</h3>
+              {topicBreakdown.map(([tid, st]) => {
+                const tMeta = getTopicById(tid);
+                const pct = Math.round((st.right / st.total) * 100);
+                return (
+                  <div key={tid} className="review-item" style={{ gap: 6 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
+                      <span>{tMeta?.title ?? tid}</span>
+                      <span className="tabular-nums">
+                        {st.right}/{st.total} ({pct}%)
+                      </span>
+                    </div>
+                    <div className="progress-track">
+                      <div
+                        className="progress-fill"
+                        style={{
+                          width: `${pct}%`,
+                          background: pct >= 70 ? 'var(--brand-green)' : 'var(--brand-amber)',
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {unlockedDefs.length > 0 && (
             <div className="new-badges-box">
@@ -229,7 +344,10 @@ export function LessonView({
                     Câu hỏi: <MathText text={m.question.prompt} />
                   </strong>
                   <span>
-                    Bé chọn: <span style={{ color: 'var(--brand-coral-ink)' }}><MathText text={m.userAnswer} /></span>
+                    Bé chọn:{' '}
+                    <span style={{ color: 'var(--brand-rose-ink)' }}>
+                      <MathText text={m.userAnswer} />
+                    </span>
                     {' · '}
                     Đáp án đúng:{' '}
                     <strong style={{ color: 'var(--brand-green-ink)' }}>
@@ -248,10 +366,10 @@ export function LessonView({
           <div className="summary-actions">
             <button id="btn-summary-home" type="button" className="btn btn-secondary btn-lg" onClick={onExit}>
               <NavIcon name="home" size={18} />
-              <span>Về chọn chủ đề</span>
+              <span>Về lộ trình</span>
             </button>
             <button id="btn-summary-replay" type="button" className="btn btn-primary btn-lg" onClick={onReplay}>
-              <span>Làm bộ đề mới</span>
+              <span>{lesson.kind === 'review' ? 'Ôn tiếp câu còn lại' : 'Làm bộ đề mới'}</span>
               <NavIcon name="arrow-right" size={18} />
             </button>
           </div>
@@ -262,16 +380,33 @@ export function LessonView({
 
   const allowDecimal =
     currentQ.grade === 5 || currentQ.correctAnswer.includes(',') || currentQ.correctAnswer.includes('.');
+  const examMin = Math.floor(examTimeLeft / 60);
+  const examSec = String(examTimeLeft % 60).padStart(2, '0');
 
   return (
     <div className="lesson-view">
       <div className="lesson-topbar">
-        <button id="btn-lesson-exit" type="button" className="btn btn-secondary btn-sm" onClick={onExit}>
+        <button
+          id="btn-lesson-exit"
+          type="button"
+          className="btn btn-secondary btn-sm"
+          onClick={() => {
+            stopSpeaking();
+            onExit();
+          }}
+        >
           <NavIcon name="back" size={16} />
           <span>Thoát</span>
         </button>
 
-        <div className="segment-bar" role="progressbar" aria-label={`Câu ${index + 1} trên ${total}`} aria-valuenow={index + 1} aria-valuemin={1} aria-valuemax={total}>
+        <div
+          className="segment-bar"
+          role="progressbar"
+          aria-label={`Câu ${index + 1} trên ${total}`}
+          aria-valuenow={index + 1}
+          aria-valuemin={1}
+          aria-valuemax={total}
+        >
           {Array.from({ length: total }, (_, i) => {
             const res = results[i];
             const cls =
@@ -290,6 +425,18 @@ export function LessonView({
           {index + 1}/{total}
         </span>
 
+        {lesson.kind === 'exam' && (
+          <span
+            className="stat-chip tabular-nums"
+            style={{
+              background: examTimeLeft <= 60 ? 'var(--brand-rose-soft)' : 'var(--brand-blue-soft)',
+              color: examTimeLeft <= 60 ? 'var(--brand-rose-ink)' : 'var(--brand-blue-ink)',
+            }}
+          >
+            {examMin}:{examSec}
+          </span>
+        )}
+
         {combo >= 2 && (
           <div className="combo-chip tabular-nums" aria-label={`Chuỗi đúng ${combo} câu liên tiếp`}>
             <FlameIcon size={15} />
@@ -303,15 +450,36 @@ export function LessonView({
           <span className="question-topic-label">
             Lớp {lesson.grade} · {lesson.title}
           </span>
-          <button
-            id="btn-hint"
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => setShowHint((v) => !v)}
-          >
-            <NavIcon name="hint" size={17} />
-            <span>{showHint ? 'Ẩn gợi ý' : 'Gợi ý'}</span>
-          </button>
+          <div className="question-tools-row">
+            <button
+              id="btn-speak-question"
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={handleSpeak}
+              aria-label="Đọc đề bài"
+            >
+              <NavIcon name="speaker" size={16} />
+              <span>Đọc đề</span>
+            </button>
+            <button
+              id="btn-toggle-scratchpad"
+              type="button"
+              className={`btn btn-sm ${showScratchpad ? 'btn-sky' : 'btn-ghost'}`}
+              onClick={() => setShowScratchpad((v) => !v)}
+            >
+              <NavIcon name="pencil" size={15} />
+              <span>Nháp</span>
+            </button>
+            <button
+              id="btn-hint"
+              type="button"
+              className="btn btn-ghost btn-sm"
+              onClick={() => setShowHint((v) => !v)}
+            >
+              <NavIcon name="hint" size={17} />
+              <span>{showHint ? 'Ẩn gợi ý' : 'Gợi ý'}</span>
+            </button>
+          </div>
         </div>
 
         {showHint && (
@@ -322,6 +490,8 @@ export function LessonView({
             </span>
           </div>
         )}
+
+        {showScratchpad && <Scratchpad questionId={currentQ.id} />}
 
         {currentQ.visual.kind !== 'none' && currentQ.mode === 'input' ? (
           <div className="lesson-stage-split">
@@ -442,15 +612,15 @@ export function LessonView({
         >
           <div className="feedback-copy">
             <div className="feedback-title">
-              {status === 'correct'
-                ? praise
-                : (
-                  <>
-                    Chưa chính xác! Đáp án đúng là{' '}
-                    <MathText text={currentQ.correctAnswer} />
-                    {currentQ.unitLabel ? ` ${currentQ.unitLabel}` : ''}
-                  </>
-                )}
+              {status === 'correct' ? (
+                praise
+              ) : (
+                <>
+                  Chưa chính xác! Đáp án đúng là{' '}
+                  <MathText text={currentQ.correctAnswer} />
+                  {currentQ.unitLabel ? ` ${currentQ.unitLabel}` : ''}
+                </>
+              )}
             </div>
             <div className="feedback-detail">
               <MathText text={currentQ.explanation} />

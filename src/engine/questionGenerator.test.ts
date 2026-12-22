@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import type { GradeLevel, Question } from '../types/math';
+import { mathPromptToSpeechText } from '../utils/speech';
 import { checkAnswer, simplifyFraction } from './mathUtils';
 import {
   ALL_TOPIC_IDS,
+  generateGradeExam,
   generatePreviewQuestion,
   generateQuestion,
   generateSpeedQuestion,
   generateTableQuiz,
+  generateWorksheetQuestions,
 } from './questionGenerator';
 
 function parseFractionValue(token: string): number | null {
@@ -136,5 +139,40 @@ describe('checkAnswer normalization', () => {
   it('rejects wrong and empty answers', () => {
     expect(checkAnswer('', makeDummy('12'))).toBe(false);
     expect(checkAnswer('13', makeDummy('12'))).toBe(false);
+  });
+});
+
+describe('grade exam, worksheet generator, and Vietnamese TTS formatter', () => {
+  it('generates balanced 10-question exams covering all 4 topics for grades 1..5', () => {
+    const grades: GradeLevel[] = [1, 2, 3, 4, 5];
+    for (const g of grades) {
+      const exam = generateGradeExam(g, 10);
+      expect(exam).toHaveLength(10);
+      const distinctTopics = new Set(exam.map((q) => q.topicId));
+      expect(distinctTopics.size).toBe(4);
+      for (const q of exam) {
+        expect(q.grade).toBe(g);
+        expect(checkAnswer(q.correctAnswer, q)).toBe(true);
+      }
+    }
+  });
+
+  it('generates worksheet question sets for whole grade and single topic', () => {
+    const mixed = generateWorksheetQuestions(3, 'all', 15);
+    expect(mixed).toHaveLength(15);
+    const single = generateWorksheetQuestions(4, 'g4-fractions-intro', 10);
+    expect(single).toHaveLength(10);
+    expect(single.every((q) => q.topicId === 'g4-fractions-intro')).toBe(true);
+  });
+
+  it('formats fractions, arithmetic operators, and units into natural Vietnamese speech text', () => {
+    const text = mathPromptToSpeechText('Tính: [[frac:3/4]] + [[frac:1/2]] = ? (12 cm²)');
+    expect(text).toContain('3 phần 4');
+    expect(text).toContain('1 phần 2');
+    expect(text).toContain('cộng');
+    expect(text).toContain('bằng');
+    expect(text).toContain('bao nhiêu');
+    expect(text).toContain('xen ti mét vuông');
+    expect(text).not.toContain('[[frac:');
   });
 });

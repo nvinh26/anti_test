@@ -4,6 +4,12 @@ export type AnswerMode = 'choice' | 'input' | 'compare';
 
 export type AppTab = 'home' | 'speed' | 'tools' | 'progress';
 
+export type AvatarId = 'owl' | 'fox' | 'cat' | 'panda' | 'bunny' | 'dragon';
+
+export type LessonKind = 'lesson' | 'table' | 'exam' | 'review';
+
+export type DailyQuestId = 'solve-10' | 'combo-5' | 'star-lesson';
+
 export type CountingIcon = 'apple' | 'star' | 'flower' | 'duck' | 'candy';
 
 export type TopicIconName =
@@ -119,6 +125,14 @@ export interface Question {
   explanation: string;
 }
 
+export interface MistakeItem {
+  key: string;
+  question: Question;
+  wrongAnswer: string;
+  failedCount: number;
+  lastFailedAt: string;
+}
+
 export interface TopicMeta {
   id: string;
   grade: GradeLevel;
@@ -160,11 +174,22 @@ export interface SessionRecord {
   score: number;
   total: number;
   starsEarned: number;
-  kind: 'lesson' | 'speed' | 'table';
+  kind: 'lesson' | 'speed' | 'table' | 'exam' | 'review';
   timestamp: string;
 }
 
+export interface DailyQuestDef {
+  id: DailyQuestId;
+  title: string;
+  description: string;
+  rewardStars: number;
+  check: (p: ProgressState) => boolean;
+  progressInfo: (p: ProgressState) => { current: number; target: number; label: string };
+}
+
 export interface ProgressState {
+  playerName: string;
+  avatarId: AvatarId;
   selectedGrade: GradeLevel;
   soundEnabled: boolean;
   totalStars: number;
@@ -172,11 +197,18 @@ export interface ProgressState {
   totalCorrect: number;
   dailyGoalCount: number;
   dailyDate: string;
+  dailyComboMax: number;
+  dailyHas2StarLesson: boolean;
+  dailyClaimedQuests: DailyQuestId[];
+  dailyHistory: Record<string, number>;
   streakDays: number;
   lastStudyDate: string;
   maxCombo: number;
   topicMastery: Record<string, TopicMastery>;
   speedHighScores: Record<GradeLevel, number>;
+  examBestScores: Record<GradeLevel, number>;
+  mistakeBank: MistakeItem[];
+  mistakesClearedTotal: number;
   tableDrillsCompleted: number;
   unlockedBadges: string[];
   history: SessionRecord[];
@@ -188,7 +220,19 @@ export interface BadgeDef {
   description: string;
   color: string;
   softColor: string;
-  icon: 'sprout' | 'star' | 'flame' | 'owl' | 'rocket' | 'grid' | 'medal' | 'crown';
+  icon:
+    | 'sprout'
+    | 'star'
+    | 'flame'
+    | 'owl'
+    | 'rocket'
+    | 'grid'
+    | 'medal'
+    | 'crown'
+    | 'book-check'
+    | 'award'
+    | 'target'
+    | 'sparkles';
   check: (p: ProgressState) => boolean;
   progressInfo: (p: ProgressState) => { current: number; target: number; label: string };
 }

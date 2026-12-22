@@ -43,7 +43,27 @@ export function FlameIcon({
   );
 }
 
-export function NavIcon({ name, size = 18 }: { name: 'home' | 'speed' | 'tools' | 'progress' | 'sound-on' | 'sound-off' | 'hint' | 'back' | 'book' | 'arrow-right'; size?: number }) {
+export function NavIcon({
+  name,
+  size = 18,
+}: {
+  name:
+    | 'home'
+    | 'speed'
+    | 'tools'
+    | 'progress'
+    | 'sound-on'
+    | 'sound-off'
+    | 'hint'
+    | 'back'
+    | 'book'
+    | 'arrow-right'
+    | 'speaker'
+    | 'pencil'
+    | 'printer'
+    | 'check';
+  size?: number;
+}) {
   const stroke = 'currentColor';
   switch (name) {
     case 'home':
@@ -120,6 +140,34 @@ export function NavIcon({ name, size = 18 }: { name: 'home' | 'speed' | 'tools' 
         <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M5 12h14" />
           <path d="M13 6l6 6-6 6" />
+        </svg>
+      );
+    case 'speaker':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M11 5L6 9H3v6h3l5 4V5z" />
+          <path d="M15.5 8.5a5 5 0 010 7" />
+        </svg>
+      );
+    case 'pencil':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 113 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      );
+    case 'printer':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M6 9V3h12v6" />
+          <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+          <rect x="6" y="14" width="12" height="7" />
+        </svg>
+      );
+    case 'check':
+      return (
+        <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M20 6L9 17l-5-5" />
         </svg>
       );
   }
@@ -324,6 +372,32 @@ export function BadgeIcon({ icon, color }: { icon: BadgeDef['icon']; color: stri
           fill={color}
           fillOpacity="0.26"
         />
+      )}
+      {icon === 'book-check' && (
+        <>
+          <path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5v-16z" fill={color} fillOpacity="0.18" />
+          <path d="M9.5 11.5l2 2 4-4" />
+        </>
+      )}
+      {icon === 'award' && (
+        <>
+          <circle cx="12" cy="9" r="5.5" fill={color} fillOpacity="0.24" />
+          <path d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5" />
+        </>
+      )}
+      {icon === 'target' && (
+        <>
+          <circle cx="12" cy="12" r="8.5" fill={color} fillOpacity="0.14" />
+          <circle cx="12" cy="12" r="4.5" />
+          <circle cx="12" cy="12" r="1.5" fill={color} />
+        </>
+      )}
+      {icon === 'sparkles' && (
+        <>
+          <path d="M12 3l2.1 5.9L20 11l-5.9 2.1L12 19l-2.1-5.9L4 11l5.9-2.1L12 3z" fill={color} fillOpacity="0.26" />
+          <circle cx="19" cy="5" r="1.4" fill={color} />
+          <circle cx="5" cy="19" r="1.2" fill={color} />
+        </>
       )}
     </svg>
   );

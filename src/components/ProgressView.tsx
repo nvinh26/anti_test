@@ -1,15 +1,26 @@
 import { useState } from 'react';
-import { BADGES } from '../data/badges';
+import { BADGES, DAILY_QUESTS } from '../data/badges';
 import { getTopicsByGrade, GRADES } from '../data/curriculum';
 import type { ProgressState } from '../types/math';
+import { getLastNDaysISO } from '../utils/storage';
+import { AvatarBadge } from './Avatars';
 import { BadgeIcon, FlameIcon, NavIcon, StarIcon } from './Icons';
 
 interface ProgressViewProps {
   progress: ProgressState;
   onReset: () => void;
+  onOpenProfile: () => void;
+  onOpenWorksheet: () => void;
+  onStartMistakeReview: () => void;
 }
 
-export function ProgressView({ progress, onReset }: ProgressViewProps) {
+export function ProgressView({
+  progress,
+  onReset,
+  onOpenProfile,
+  onOpenWorksheet,
+  onStartMistakeReview,
+}: ProgressViewProps) {
   const [confirmReset, setConfirmReset] = useState(false);
 
   const accuracy =
@@ -17,15 +28,47 @@ export function ProgressView({ progress, onReset }: ProgressViewProps) {
       ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100)
       : 0;
   const bestSpeed = Math.max(...Object.values(progress.speedHighScores), 0);
+  const last7Days = getLastNDaysISO(7).map((d) => ({
+    ...d,
+    count: progress.dailyHistory[d.iso] ?? (d.isToday ? progress.dailyGoalCount : 0),
+  }));
+  const maxDayCount = Math.max(10, ...last7Days.map((d) => d.count));
 
   return (
     <div className="progress-view">
-      <div>
-        <h1>Tiến Độ & Huy Hiệu</h1>
-        <p className="section-sub" style={{ marginTop: 4 }}>
-          Theo dõi thành tích học tập của bé và những cột mốc đáng tự hào.
-        </p>
-      </div>
+      {/* Profile & Quick Parent Actions Banner */}
+      <section className="paper-card profile-banner" aria-label="Hồ sơ học sinh">
+        <div className="profile-banner-left">
+          <AvatarBadge id={progress.avatarId} size={58} />
+          <div>
+            <h1 style={{ fontSize: 'clamp(1.35rem, 2.2vw, 1.85rem)' }}>
+              {progress.playerName}
+            </h1>
+            <p className="section-sub">
+              Học viên Vườn Toán Nhỏ · Đã mở {progress.unlockedBadges.length}/{BADGES.length} huy hiệu
+            </p>
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button
+            id="btn-progress-edit-profile"
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onOpenProfile}
+          >
+            Đổi hồ sơ
+          </button>
+          <button
+            id="btn-progress-worksheet"
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={onOpenWorksheet}
+          >
+            <NavIcon name="printer" size={16} />
+            <span>Tạo phiếu bài tập A4</span>
+          </button>
+        </div>
+      </section>
 
       <section className="overview-stats-grid" aria-label="Thống kê tổng quan">
         <div className="overview-stat-card">
@@ -67,6 +110,87 @@ export function ProgressView({ progress, onReset }: ProgressViewProps) {
             <span className="overview-stat-label">Kỷ lục tốc độ: {bestSpeed} điểm</span>
           </div>
         </div>
+      </section>
+
+      {/* 7-Day Activity Bar Chart + Daily Quests */}
+      <section className="insights-grid" aria-label="Hoạt động 7 ngày và nhiệm vụ ngày">
+        <div className="paper-card insights-card">
+          <div className="section-heading-row" style={{ marginBottom: 14 }}>
+            <h3>Hoạt động 7 ngày qua</h3>
+            <span className="section-sub tabular-nums" style={{ fontSize: '0.82rem' }}>
+              Tổng: {last7Days.reduce((s, d) => s + d.count, 0)} câu
+            </span>
+          </div>
+          <div className="week-chart" role="img" aria-label="Biểu đồ số câu giải trong 7 ngày qua">
+            {last7Days.map((day) => {
+              const heightPct = day.count === 0 ? 6 : Math.max(14, Math.round((day.count / maxDayCount) * 100));
+              return (
+                <div key={day.iso} className="week-bar-col">
+                  <span className="week-bar-count tabular-nums">{day.count}</span>
+                  <div className="week-bar-track">
+                    <div
+                      className={`week-bar-fill ${day.isToday ? 'is-today' : ''}`}
+                      style={{ height: `${heightPct}%`, opacity: day.count === 0 ? 0.3 : 1 }}
+                    />
+                  </div>
+                  <span className={`week-bar-label ${day.isToday ? 'is-today' : ''}`}>
+                    {day.label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="paper-card insights-card">
+          <h3 style={{ marginBottom: 14 }}>Nhiệm vụ ngày hôm nay</h3>
+          <div className="quest-full-list">
+            {DAILY_QUESTS.map((q) => {
+              const done = progress.dailyClaimedQuests.includes(q.id);
+              const info = q.progressInfo(progress);
+              const pct = Math.min(100, Math.round((info.current / info.target) * 100));
+              return (
+                <div key={q.id} className="quest-full-item">
+                  <div className="quest-full-head">
+                    <strong>{q.title}</strong>
+                    <span className={`quest-reward-pill ${done ? 'is-done' : ''}`}>
+                      {done ? 'Đã nhận thưởng' : `+${q.rewardStars} ★`}
+                    </span>
+                  </div>
+                  <span className="badge-desc">{q.description}</span>
+                  <div className="progress-track" style={{ height: 7 }}>
+                    <div
+                      className="progress-fill"
+                      style={{ width: `${done ? 100 : pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Mistake Notebook Summary Card */}
+      <section className="paper-card mistake-summary-card" aria-label="Sổ tay lỗi sai">
+        <div>
+          <h3>Sổ tay lỗi sai</h3>
+          <p className="section-sub" style={{ marginTop: 4 }}>
+            {progress.mistakeBank.length > 0
+              ? `Đang lưu ${progress.mistakeBank.length} câu cần ôn lại · Đã khắc phục ${progress.mistakesClearedTotal} câu trước đây.`
+              : `Tuyệt vời! Không còn câu sai tồn đọng · Đã khắc phục tổng cộng ${progress.mistakesClearedTotal} câu.`}
+          </p>
+        </div>
+        {progress.mistakeBank.length > 0 && (
+          <button
+            id="btn-progress-review-mistakes"
+            type="button"
+            className="btn btn-coral"
+            onClick={onStartMistakeReview}
+          >
+            Ôn lại {Math.min(progress.mistakeBank.length, 8)} câu →
+          </button>
+        )}
       </section>
 
       <section aria-label="Bộ sưu tập huy hiệu">
@@ -139,9 +263,10 @@ export function ProgressView({ progress, onReset }: ProgressViewProps) {
                     style={{ width: `${pct}%`, background: g.accentColor }}
                   />
                 </div>
-                <span className="badge-desc">
-                  {g.worldName} · Tốc độ: {progress.speedHighScores[g.grade] ?? 0} điểm
-                </span>
+                <div className="badge-desc grade-mastery-meta tabular-nums">
+                  <span>Đề tổng hợp: {progress.examBestScores[g.grade] ?? 0}/10</span>
+                  <span>Tốc độ cao nhất: {progress.speedHighScores[g.grade] ?? 0}</span>
+                </div>
               </div>
             );
           })}
@@ -152,7 +277,7 @@ export function ProgressView({ progress, onReset }: ProgressViewProps) {
         <h2 style={{ marginBottom: 12 }}>Lịch sử gần đây</h2>
         {progress.history.length === 0 ? (
           <div className="paper-card" style={{ padding: 24, textAlign: 'center', color: 'var(--ink-secondary)' }}>
-            Chưa có lượt luyện tập nào. Bé hãy chọn một chủ đề ở mục <strong>Học tập</strong> để bắt đầu nhé!
+            Chưa có lượt luyện tập nào. Bé hãy chọn một chủ đề ở mục <strong>Lộ trình</strong> để bắt đầu nhé!
           </div>
         ) : (
           <div className="history-list">
@@ -166,7 +291,11 @@ export function ProgressView({ progress, onReset }: ProgressViewProps) {
                       ? 'Đua tốc độ'
                       : item.kind === 'table'
                         ? 'Luyện cửu chương'
-                        : 'Bài học'}
+                        : item.kind === 'exam'
+                          ? 'Đề tổng hợp'
+                          : item.kind === 'review'
+                            ? 'Sổ tay lỗi sai'
+                            : 'Bài học'}
                   </div>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>

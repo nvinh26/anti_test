@@ -1270,3 +1270,49 @@ export function generatePreviewQuestion(grade: GradeLevel): Question {
     explanation: '80 × 25 ÷ 100 = 20.',
   };
 }
+
+const TOPICS_BY_GRADE: Record<GradeLevel, string[]> = {
+  1: ['g1-counting', 'g1-add-sub-10', 'g1-add-sub-20', 'g1-shapes-clock'],
+  2: ['g2-add-sub-100', 'g2-mul-2-5', 'g2-div-2-5', 'g2-clock-measure'],
+  3: ['g3-mul-div-table', 'g3-mental-1000', 'g3-perimeter-area', 'g3-word-problems'],
+  4: ['g4-big-ops', 'g4-fractions-intro', 'g4-fractions-ops', 'g4-average-units'],
+  5: ['g5-decimals', 'g5-percent', 'g5-geometry-5', 'g5-motion'],
+};
+
+/**
+ * Generates a balanced mixed exam across all 4 curriculum topics for a given grade.
+ */
+export function generateGradeExam(grade: GradeLevel, count = 10): Question[] {
+  const topicIds = shuffle(TOPICS_BY_GRADE[grade]);
+  const out: Question[] = [];
+  const seen = new Set<string>();
+  let cursor = 0;
+  let guard = 0;
+
+  while (out.length < count && guard < count * 10) {
+    guard += 1;
+    const topicId = topicIds[cursor % topicIds.length];
+    cursor += 1;
+    const q = generateQuestion(topicId);
+    const sig = `${q.topicId}|${q.prompt}|${q.correctAnswer}`;
+    if (!seen.has(sig) || guard > count * 6) {
+      seen.add(sig);
+      out.push(q);
+    }
+  }
+  return shuffle(out);
+}
+
+/**
+ * Generates printable worksheet questions for either a single topic or a whole grade.
+ */
+export function generateWorksheetQuestions(
+  grade: GradeLevel,
+  topicId: string | 'all',
+  count = 10,
+): Question[] {
+  if (topicId === 'all') {
+    return generateGradeExam(grade, count);
+  }
+  return generateLesson(topicId, count);
+}
