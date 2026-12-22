@@ -1,0 +1,101 @@
+:root {
+  /* Crisp Sunlit Meadow Palette */
+  --bg-paper: hsl(148, 28%, 95%);
+  --bg-surface: #ffffff;
+  --bg-subtle: hsl(146, 22%, 91%);
+  --bg-tray: #fbf9f3;
+
+  --ink-primary: hsl(212, 32%, 17%);
+  --ink-secondary: hsl(212, 16%, 41%);
+  --ink-muted: hsl(212, 12%, 52%);
+
+  /* Core Brand Accents */
+  --brand-green: #1e9e63;
+  --brand-green-hover: #198c57;
+  --brand-green-dark: #157749;
+  --brand-green-soft: #e6f7ee;
+  --brand-green-ink: #11623b;
+
+  --brand-amber: #e8890c;
+  --brand-amber-bright: #ffd43b;
+  --brand-amber-hover: #d67c08;
+  --brand-amber-dark: #ba6b05;
+  --brand-amber-soft: #fff3df;
+  --brand-amber-ink: #8f4f00;
+
+  --brand-sky: #1c7ed6;
+  --brand-sky-hover: #1870bf;
+  --brand-sky-dark: #145ea3;
+  --brand-sky-soft: #e7f3fe;
+  --brand-sky-ink: #10497f;
+
+  --brand-coral: #e25648;
+  --brand-coral-dark: #b83b2f;
+  --brand-coral-soft: #fdeceb;
+  --brand-coral-ink: #9c2b20;
+
+  --border-warm: hsl(150, 18%, 85%);
+  --border-strong: hsl(150, 16%, 76%);
+
+  /* Vivid 5-World Grade Colors */
+  --grade-1: #1e9e63;
+  --grade-1-dark: #157749;
+  --grade-1-soft: #e6f7ee;
+  --grade-1-ink: #11623b;
+
+  --grade-2: #e8890c;
+  --grade-2-dark: #ba6b05;
+  --grade-2-soft: #fff3df;
+  --grade-2-ink: #8f4f00;
+
+  --grade-3: #1c7ed6;
+  --grade-3-dark: #145ea3;
+  --grade-3-soft: #e7f3fe;
+  --grade-3-ink: #10497f;
+
+  --grade-4: #e25648;
+  --grade-4-dark: #b83b2f;
+  --grade-4-soft: #fdeceb;
+  --grade-4-ink: #9c2b20;
+
+  --grade-5: #0d8c85;
+  --grade-5-dark: #096560;
+  --grade-5-soft: #e4f6f5;
+  --grade-5-ink: #08504c;
+
+  /* Typography — locally bundled Vietnamese @fontsource fonts */
+  --font-display: 'Nunito', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+  --font-body: 'Be Vietnam Pro', 'Nunito', system-ui, -apple-system, sans-serif;
+
+  /* Radii */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  /* Crisp Tactile 3D Lip Shadows */
+  --shadow-card: 0 4px 0 hsl(150, 18%, 84%), 0 12px 26px -12px hsla(212, 32%, 17%, 0.14);
+  --shadow-card-hover: 0 6px 0 hsl(150, 18%, 80%), 0 16px 32px -12px hsla(212, 32%, 17%, 0.18);
+  --shadow-hero: 0 6px 0 #115b3a, 0 20px 38px -16px hsla(152, 65%, 18%, 0.42);
+  --shadow-btn: 0 3px 0 var(--border-strong);
+  --shadow-btn-green: 0 4px 0 var(--brand-green-dark);
+  --shadow-btn-amber: 0 4px 0 var(--brand-amber-dark);
+  --shadow-btn-sky: 0 4px 0 var(--brand-sky-dark);
+  --shadow-btn-coral: 0 4px 0 var(--brand-coral-dark);
+
+  /* Layout */
+  --container-max: 1080px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 240ms;
+}
