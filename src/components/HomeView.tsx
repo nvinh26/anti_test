@@ -3,25 +3,16 @@ import {
   AVATARS,
   getMascotRank,
   TOPIC_CANDY_PALETTES,
-  WORLD_EMBLEMS,
 } from '../data/avatars';
 import { DAILY_QUESTS } from '../data/badges';
 import { getGradeMeta, getTopicsByGrade, GRADES } from '../data/curriculum';
-import type { GradeLevel, ProgressState, Question, TopicMeta } from '../types/math';
-import { HeroDemoCard } from './HeroDemoCard';
+import type { GradeLevel, ProgressState, TopicMeta } from '../types/math';
+import { AvatarBadge } from './Avatars';
 import { BadgeIcon, NavIcon, StarIcon, TopicIcon } from './Icons';
-import { MascotCompanion } from './MascotCompanion';
-import { WorldEmblemIcon, WorldMapScenery } from './WorldScenery';
 
 interface HomeViewProps {
   selectedGrade: GradeLevel;
   progress: ProgressState;
-  soundEnabled: boolean;
-  onRecordAnswer: (
-    isCorrect: boolean,
-    combo: number,
-    failed?: { question: Question; wrongAnswer: string },
-  ) => void;
   onSelectGrade: (grade: GradeLevel) => void;
   onStartTopic: (topic: TopicMeta) => void;
   onStartGradeExam: (grade: GradeLevel) => void;
@@ -36,47 +27,48 @@ interface HomeViewProps {
 const DAILY_TARGET = 10;
 const EXAM_NODE_ID = '__grade_exam__';
 
-function MasteryRing({
-  stars,
-  maxStars = 3,
-  color,
-  size = 90,
-}: {
-  stars: number;
-  maxStars?: number;
-  color: string;
-  size?: number;
-}) {
-  const r = size / 2 - 4.5;
-  const circ = 2 * Math.PI * r;
-  const pct = maxStars > 0 ? Math.min(1, stars / maxStars) : 0;
-  return (
-    <svg className="path-node-ring" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-      <circle cx={size / 2} cy={size / 2} r={r} fill="rgba(255,255,255,0.72)" stroke="#FFFFFF" strokeWidth="6" />
-      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(148,163,184,0.35)" strokeWidth="4.5" />
-      {pct > 0 && (
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth="5.5"
-          strokeLinecap="round"
-          strokeDasharray={circ}
-          strokeDashoffset={circ * (1 - pct)}
-          transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        />
-      )}
-    </svg>
-  );
-}
+// Hand-tuned (x%, y%) pin coordinates sitting along each 3D diorama's real path & landmark
+const WORLD_PIN_COORDS: Record<GradeLevel, ReadonlyArray<{ x: number; y: number }>> = {
+  1: [
+    { x: 27, y: 69 },
+    { x: 43, y: 61 },
+    { x: 58, y: 54 },
+    { x: 72, y: 45 },
+    { x: 38, y: 31 }, // Treehouse finale
+  ],
+  2: [
+    { x: 29, y: 71 },
+    { x: 44, y: 62 },
+    { x: 54, y: 51 },
+    { x: 66, y: 39 },
+    { x: 51, y: 24 }, // Golden grove summit
+  ],
+  3: [
+    { x: 23, y: 72 },
+    { x: 38, y: 57 },
+    { x: 52, y: 48 },
+    { x: 66, y: 38 },
+    { x: 79, y: 23 }, // Lighthouse finale
+  ],
+  4: [
+    { x: 47, y: 75 },
+    { x: 34, y: 58 },
+    { x: 50, y: 50 },
+    { x: 48, y: 34 },
+    { x: 63, y: 24 }, // Hot-air balloon finale
+  ],
+  5: [
+    { x: 42, y: 76 },
+    { x: 53, y: 61 },
+    { x: 47, y: 49 },
+    { x: 56, y: 38 },
+    { x: 59, y: 21 }, // Golden observatory summit
+  ],
+};
 
 export function HomeView({
   selectedGrade,
   progress,
-  soundEnabled,
-  onRecordAnswer,
   onSelectGrade,
   onStartTopic,
   onStartGradeExam,
@@ -109,10 +101,11 @@ export function HomeView({
 
   const companionMeta = AVATARS.find((a) => a.id === progress.avatarId) ?? AVATARS[0];
   const rank = getMascotRank(progress.totalStars);
+  const pinCoords = WORLD_PIN_COORDS[selectedGrade];
 
   const dailyCount = progress.dailyGoalCount;
   const dailyPct = Math.min(100, Math.round((dailyCount / DAILY_TARGET) * 100));
-  const dailyR = 24;
+  const dailyR = 20;
   const dailyCirc = 2 * Math.PI * dailyR;
 
   const worldVars = {
@@ -127,394 +120,219 @@ export function HomeView({
   };
 
   return (
-    <div className="home-view" style={worldVars}>
-      {/* Colorful World Island Tabs */}
-      <nav className="world-islands-bar" role="tablist" aria-label="Chọn thế giới theo khối lớp">
-        {GRADES.map((g) => {
-          const gTopics = getTopicsByGrade(g.grade);
-          const earned = gTopics.reduce(
-            (sum, t) => sum + (progress.topicMastery[t.id]?.stars ?? 0),
-            0,
-          );
-          const emblem = WORLD_EMBLEMS[g.grade];
-          const isActive = selectedGrade === g.grade;
-          return (
+    <div className="game-home" style={worldVars}>
+      {/* Compact Borderless World Switcher */}
+      <div className="world-strip-row">
+        <nav className="world-pills" role="tablist" aria-label="Chọn thế giới theo khối lớp">
+          {GRADES.map((g) => {
+            const gTopics = getTopicsByGrade(g.grade);
+            const earned = gTopics.reduce(
+              (sum, t) => sum + (progress.topicMastery[t.id]?.stars ?? 0),
+              0,
+            );
+            const isActive = selectedGrade === g.grade;
+            return (
+              <button
+                key={g.grade}
+                id={`grade-tab-${g.grade}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                data-grade={g.grade}
+                className={`world-pill ${isActive ? 'is-active' : ''}`}
+                style={
+                  {
+                    '--pill-accent': g.accentColor,
+                    '--pill-dark': g.darkColor,
+                  } as CSSProperties
+                }
+                onClick={() => onSelectGrade(g.grade)}
+              >
+                <span className="world-pill-grade">{g.label}</span>
+                <span className="world-pill-name">{g.worldName}</span>
+                <span className="world-pill-stars tabular-nums">
+                  <StarIcon filled size={12} />
+                  {earned}/12
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Centerpiece: Full-Stage 3D Pixar/Nintendo Diorama World Map */}
+      <section className="world-stage-wrap" aria-label={`Bản đồ ${gradeMeta.worldName}`}>
+        <div className="world-stage">
+          <div className="world-stage-canvas">
+            <img
+              src={`./images/world-${selectedGrade}.jpg`}
+              alt={`Bản đồ 3D ${gradeMeta.worldName} ${gradeMeta.label}`}
+              className="world-stage-img"
+            />
+
+            {/* Top-Left Floating Glass Companion HUD */}
             <button
-              key={g.grade}
-              id={`grade-tab-${g.grade}`}
+              id="btn-companion-profile"
               type="button"
-              role="tab"
-              aria-selected={isActive}
-              data-grade={g.grade}
-              className={`world-island-tab ${isActive ? 'is-active' : ''}`}
+              className="stage-companion-hud"
+              onClick={onOpenProfile}
+              title="Đổi nhân vật và tên bé"
+            >
+              <AvatarBadge id={progress.avatarId} size={46} />
+              <span className="stage-companion-info">
+                <span className="stage-companion-greet">
+                  Chào {progress.playerName}!
+                </span>
+                <span className="stage-companion-rank tabular-nums">
+                  {companionMeta.label} · Cấp {rank.current.tier} {rank.current.title}
+                </span>
+              </span>
+            </button>
+
+            {/* Top-Right World Title Badge */}
+            <div className="stage-world-badge">
+              <h1 className="stage-world-title">
+                {gradeMeta.label} · {gradeMeta.worldName}
+              </h1>
+            </div>
+
+            {/* 5 Interactive Glossy 3D Pins Directly On The Diorama Path */}
+            {topics.map((topic, idx) => {
+              const coord = pinCoords[idx];
+              const mastery = progress.topicMastery[topic.id];
+              const earned = mastery?.stars ?? 0;
+              const isActive = !isExamSelected && topic.id === selectedTopic.id;
+              const pal = TOPIC_CANDY_PALETTES[idx % TOPIC_CANDY_PALETTES.length];
+              return (
+                <button
+                  key={topic.id}
+                  id={`path-node-${topic.id}`}
+                  type="button"
+                  className={`map-pin ${isActive ? 'is-active' : ''}`}
+                  style={
+                    {
+                      left: `${coord.x}%`,
+                      top: `${coord.y}%`,
+                      '--pin-bg': pal.bg,
+                      '--pin-lip': pal.lip,
+                    } as CSSProperties
+                  }
+                  onClick={() => handleSelectNode(topic.id)}
+                  onDoubleClick={() => onStartTopic(topic)}
+                  aria-label={`Chặng ${idx + 1}: ${topic.title}, đạt ${earned} trên 3 sao`}
+                  aria-pressed={isActive}
+                >
+                  {isActive && <span className="map-pin-pulse" aria-hidden="true" />}
+                  <span className="map-pin-disc">
+                    <TopicIcon name={topic.icon} color="#FFFFFF" />
+                  </span>
+                  <span className="map-pin-stars" aria-hidden="true">
+                    {[1, 2, 3].map((s) => (
+                      <StarIcon key={s} filled={s <= earned} size={11} />
+                    ))}
+                  </span>
+                  <span className="map-pin-label">{topic.title}</span>
+                </button>
+              );
+            })}
+
+            {/* Pin 5: Treasure Shrine Finale */}
+            <button
+              id="path-node-grade-exam"
+              type="button"
+              className={`map-pin map-pin--finale ${isExamSelected ? 'is-active' : ''}`}
               style={
                 {
-                  '--island-accent': emblem.accent,
-                  '--island-lip': emblem.lip,
-                  '--island-soft': emblem.soft,
-                  '--island-ink': emblem.ink,
+                  left: `${pinCoords[4].x}%`,
+                  top: `${pinCoords[4].y}%`,
+                  '--pin-bg': '#8B5CF6',
+                  '--pin-lip': '#6D28D9',
                 } as CSSProperties
               }
-              onClick={() => onSelectGrade(g.grade)}
+              onClick={() => handleSelectNode(EXAM_NODE_ID)}
+              onDoubleClick={() => onStartGradeExam(selectedGrade)}
+              aria-label={`Kho báu ${gradeMeta.label} Đề tổng hợp, cao nhất ${examBest} trên 10`}
+              aria-pressed={isExamSelected}
             >
-              <span className="world-island-emblem">
-                <WorldEmblemIcon grade={g.grade} size={24} />
+              {isExamSelected && <span className="map-pin-pulse" aria-hidden="true" />}
+              <span className="map-pin-disc map-pin-disc--finale">
+                <BadgeIcon icon="award" color="#FFFFFF" />
               </span>
-              <span className="world-island-copy">
-                <span className="world-island-grade">{g.label}</span>
-                <span className="world-island-name">{g.worldName}</span>
+              <span className="map-pin-stars" aria-hidden="true">
+                {[1, 2, 3].map((s) => (
+                  <StarIcon key={s} filled={s <= examStars} size={11} />
+                ))}
               </span>
-              <span className="world-island-stars tabular-nums">
-                <StarIcon filled size={13} />
-                <span>{earned}/12</span>
-              </span>
-            </button>
-          );
-        })}
-      </nav>
-
-      {/* Storybook Companion Welcome Banner + Interactive Toy-Box Quick Quiz */}
-      <section className="hero-split" aria-label="Chào mừng và đố vui khởi động">
-        <div
-          className="storybook-banner"
-          style={
-            {
-              background: `linear-gradient(135deg, ${WORLD_EMBLEMS[selectedGrade].skyTop} 0%, #ffffff 68%)`,
-            } as CSSProperties
-          }
-        >
-          <div className="companion-stage-row">
-            <div className="companion-avatar-box">
-              <MascotCompanion
-                id={progress.avatarId}
-                tier={rank.current.tier}
-                mood={dailyCount >= 5 ? 'cheering' : 'happy'}
-                size={108}
-              />
-            </div>
-            <div className="comic-bubble">
-              <div className="comic-bubble-name">
-                {companionMeta.title} nói với {progress.playerName}:
-              </div>
-              <p className="comic-bubble-text">{companionMeta.greeting}</p>
-            </div>
-          </div>
-
-          <h1 className="hero-title">
-            Khám phá {gradeMeta.worldName} cùng {companionMeta.label}!
-          </h1>
-
-          {/* 5-Stage Mascot Evolution Progress Strip */}
-          <div className="evo-mini-card">
-            <div className="evo-mini-head">
-              <span
-                className="evo-rank-chip tabular-nums"
-                style={{
-                  background: rank.current.softBg,
-                  color: rank.current.lipColor,
-                  borderColor: rank.current.color,
-                }}
-              >
-                Cấp {rank.current.tier} · {rank.current.title}
-              </span>
-              <button
-                id="btn-companion-profile"
-                type="button"
-                className="evo-switch-btn"
-                onClick={onOpenProfile}
-              >
-                Đổi bạn đồng hành
-              </button>
-            </div>
-            <div className="progress-track evo-progress-track">
-              <div
-                className="progress-fill"
-                style={{
-                  width: `${Math.max(8, rank.progressPct)}%`,
-                  background: rank.current.color,
-                }}
-              />
-            </div>
-            <span className="evo-mini-hint tabular-nums">
-              {rank.next
-                ? `Còn ${rank.starsToNext} ★ nữa mở khóa ${rank.next.accessoryLabel}!`
-                : 'Đã đạt cấp tối đa! Vương miện báu vật đã mở khóa!'}
-            </span>
-          </div>
-
-          <div className="hero-cta-row">
-            <button
-              id="btn-hero-start"
-              type="button"
-              className="btn btn-world btn-lg"
-              onClick={() =>
-                isExamSelected
-                  ? onStartGradeExam(selectedGrade)
-                  : onStartTopic(selectedTopic)
-              }
-            >
-              <span>{isExamSelected ? 'Mở Kho Báu cuối chặng' : 'Chơi chặng tiếp theo'}</span>
-              <NavIcon name="arrow-right" size={18} />
-            </button>
-            <button
-              id="banner-speed-challenge"
-              type="button"
-              className="btn btn-amber btn-lg"
-              onClick={onGoSpeed}
-            >
-              <NavIcon name="speed" size={18} />
-              <span>Đua tốc độ 60s</span>
-            </button>
-            <button
-              id="btn-open-worksheet"
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={onOpenWorksheet}
-            >
-              <NavIcon name="printer" size={16} />
-              <span>Phiếu A4</span>
+              <span className="map-pin-label">Kho Báu {gradeMeta.label}</span>
             </button>
           </div>
-        </div>
 
-        <HeroDemoCard
-          key={selectedGrade}
-          grade={selectedGrade}
-          soundEnabled={soundEnabled}
-          onRecordAnswer={onRecordAnswer}
-        />
-      </section>
-
-      {/* Illustrated Winding Treasure Map + Sticky Quest Sidebar */}
-      <section className="path-section" aria-label="Bản đồ phiêu lưu toán học">
-        <div className="section-heading-row">
-          <h2>
-            Bản đồ {gradeMeta.worldName} · {gradeMeta.label}
-          </h2>
-          <span className="section-sub">{gradeMeta.tagline}</span>
-        </div>
-
-        <div className="path-studio">
-          <div className="path-canvas">
-            <WorldMapScenery grade={selectedGrade} />
-
-            <div className="path-nodes-list">
-              {topics.map((topic, idx) => {
-                const mastery = progress.topicMastery[topic.id];
-                const earned = mastery?.stars ?? 0;
-                const isActive = !isExamSelected && topic.id === selectedTopic.id;
-                const isStarted = (mastery?.attempts ?? 0) > 0;
-                const candy = TOPIC_CANDY_PALETTES[idx % TOPIC_CANDY_PALETTES.length];
-                return (
-                  <div key={topic.id} className={`path-row pos-${idx}`}>
-                    <div className="path-node-stack">
-                      {isActive && (
-                        <span className="path-callout" aria-hidden="true">
-                          CHƠI NGAY!
-                        </span>
-                      )}
-                      <button
-                        id={`path-node-${topic.id}`}
-                        type="button"
-                        className={`path-node-trigger is-candy ${isActive ? 'is-active' : ''} ${isStarted ? 'is-started' : ''}`}
-                        style={
-                          {
-                            '--node-color': candy.bg,
-                            '--node-lip': candy.lip,
-                          } as CSSProperties
-                        }
-                        onClick={() => handleSelectNode(topic.id)}
-                        onDoubleClick={() => onStartTopic(topic)}
-                        aria-label={`${topic.title}, đạt ${earned} trên 3 sao`}
-                        aria-pressed={isActive}
-                      >
-                        <MasteryRing stars={earned} color="#FACC15" />
-                        <span className="path-node-core">
-                          <TopicIcon name={topic.icon} color="#FFFFFF" />
-                        </span>
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      className={`path-signpost ${isActive ? 'is-active' : ''}`}
-                      style={
-                        {
-                          '--sign-accent': candy.bg,
-                          '--sign-soft': candy.soft,
-                          '--sign-ink': candy.ink,
-                        } as CSSProperties
-                      }
-                      onClick={() => handleSelectNode(topic.id)}
-                    >
-                      <span className="path-node-title">{topic.title}</span>
-                      <span className="path-node-sub">
-                        <span className="stars-row">
-                          {[1, 2, 3].map((s) => (
-                            <StarIcon key={s} filled={s <= earned} size={14} />
-                          ))}
-                        </span>
-                        <span
-                          className="path-diff-pill"
-                          style={{ background: candy.soft, color: candy.ink }}
-                        >
-                          {topic.difficultyLabel}
-                        </span>
-                      </span>
-                    </button>
-                  </div>
-                );
-              })}
-
-              {/* Finale Node 5: Treasure Shrine Grade Exam */}
-              <div className="path-row pos-4">
-                <div className="path-node-stack">
-                  {isExamSelected && (
-                    <span className="path-callout path-callout--royal" aria-hidden="true">
-                      MỞ KHO BÁU!
-                    </span>
-                  )}
-                  <button
-                    id="path-node-grade-exam"
-                    type="button"
-                    className={`path-node-trigger is-candy is-shrine ${isExamSelected ? 'is-active' : ''} is-started`}
-                    style={
-                      {
-                        '--node-color': '#8B5CF6',
-                        '--node-lip': '#6D28D9',
-                      } as CSSProperties
-                    }
-                    onClick={() => handleSelectNode(EXAM_NODE_ID)}
-                    onDoubleClick={() => onStartGradeExam(selectedGrade)}
-                    aria-label={`Kho báu ${gradeMeta.label} Đề tổng hợp, điểm cao nhất ${examBest} trên 10`}
-                    aria-pressed={isExamSelected}
-                  >
-                    <MasteryRing stars={examStars} color="#FACC15" />
-                    <span className="path-node-core path-node-core--shrine">
-                      <BadgeIcon icon="award" color="#FFFFFF" />
-                    </span>
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  className={`path-signpost path-signpost--shrine ${isExamSelected ? 'is-active' : ''}`}
-                  onClick={() => handleSelectNode(EXAM_NODE_ID)}
-                >
-                  <span className="path-node-title">
-                    Kho Báu {gradeMeta.label} · Đề Tổng Hợp
-                  </span>
-                  <span className="path-node-sub tabular-nums">
-                    10 câu trộn · Kỷ lục: {examBest}/10
-                  </span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Sticky Right Column: Focus Card + Mistake Review + Daily Quests */}
-          <aside className="focus-column" aria-label="Chi tiết chặng học đang chọn">
+          {/* Bottom-Right Floating Glass Play Sheet (Desktop overlay, Mobile stacks cleanly below) */}
+          <div className="stage-play-sheet">
             {isExamSelected ? (
-              <div className="focus-card focus-card--royal">
-                <div className="focus-card-head">
-                  <div className="icon-tile icon-tile-solid" style={{ background: '#8B5CF6', boxShadow: '0 4px 0 #6D28D9' }}>
-                    <BadgeIcon icon="award" color="#FFFFFF" />
-                  </div>
-                  <div className="stars-row" aria-label={`Đạt ${examStars} trên 3 sao`}>
+              <>
+                <div className="stage-play-head">
+                  <span className="stage-play-tag" style={{ background: '#F5F3FF', color: '#6D28D9' }}>
+                    Kho Báu · 10 câu · 10 phút
+                  </span>
+                  <span className="stars-row">
                     {[1, 2, 3].map((s) => (
-                      <StarIcon key={s} filled={s <= examStars} size={22} />
+                      <StarIcon key={s} filled={s <= examStars} size={17} />
                     ))}
-                  </div>
+                  </span>
                 </div>
-
-                <div>
-                  <div className="focus-meta-row" style={{ marginBottom: 8 }}>
-                    <span className="focus-tag" style={{ background: '#F5F3FF', color: '#5B21B6' }}>
-                      Rương Kho Báu · 10 phút
-                    </span>
-                    <span className="section-sub tabular-nums" style={{ fontSize: '0.84rem' }}>
-                      Kỷ lục: {examBest}/10
-                    </span>
-                  </div>
-                  <h3>Đề tổng hợp {gradeMeta.label}</h3>
-                  <p className="focus-desc" style={{ marginTop: 6 }}>
-                    10 câu hỏi trộn đều cả 4 chủ đề của {gradeMeta.label}, có đồng hồ tính giờ nhẹ nhàng và thống kê điểm từng phần.
-                  </p>
-                </div>
-
-                <div className="focus-actions">
+                <h2 className="stage-play-title">Đề tổng hợp {gradeMeta.label}</h2>
+                <p className="stage-play-desc">
+                  Trộn đều cả 4 chủ đề của {gradeMeta.label} · Kỷ lục hiện tại: {examBest}/10.
+                </p>
+                <div className="stage-play-actions">
                   <button
                     id="btn-start-grade-exam"
                     type="button"
                     className="btn btn-lg"
                     style={{
-                      background: '#8B5CF6',
+                      flex: 1,
+                      background: 'linear-gradient(180deg, #9333EA 0%, #6D28D9 100%)',
                       color: '#FFFFFF',
-                      boxShadow: 'inset 0 2px 0 rgba(255,255,255,0.28), 0 4px 0 #6D28D9',
+                      boxShadow: '0 8px 20px -6px rgba(109, 40, 217, 0.5)',
                     }}
                     onClick={() => onStartGradeExam(selectedGrade)}
                   >
-                    <span>Bắt đầu kiểm tra 10 câu</span>
+                    <span>Mở Kho Báu</span>
                     <NavIcon name="arrow-right" size={18} />
                   </button>
                 </div>
-              </div>
+              </>
             ) : (
-              <div
-                className="focus-card"
-                style={
-                  {
-                    '--world-color': selectedPalette.bg,
-                    '--world-dark': selectedPalette.lip,
-                    '--world-soft': selectedPalette.soft,
-                    '--world-ink': selectedPalette.ink,
-                  } as CSSProperties
-                }
-              >
-                <div className="focus-card-head">
-                  <div
-                    className="icon-tile icon-tile-solid"
-                    style={{
-                      background: selectedPalette.bg,
-                      boxShadow: `0 4px 0 ${selectedPalette.lip}`,
-                    }}
+              <>
+                <div className="stage-play-head">
+                  <span
+                    className="stage-play-tag"
+                    style={{ background: selectedPalette.soft, color: selectedPalette.ink }}
                   >
-                    <TopicIcon name={selectedTopic.icon} color="#FFFFFF" />
-                  </div>
-                  <div className="stars-row" aria-label={`Đạt ${selectedStars} trên 3 sao`}>
+                    Chặng {selectedIdx + 1} · {selectedTopic.difficultyLabel}
+                  </span>
+                  <span className="stars-row">
                     {[1, 2, 3].map((s) => (
-                      <StarIcon key={s} filled={s <= selectedStars} size={22} />
+                      <StarIcon key={s} filled={s <= selectedStars} size={17} />
                     ))}
-                  </div>
+                  </span>
                 </div>
-
-                <div>
-                  <div className="focus-meta-row" style={{ marginBottom: 8 }}>
-                    <span className="focus-tag">
-                      {gradeMeta.label} · {selectedTopic.difficultyLabel}
-                    </span>
-                    {selectedMastery && selectedMastery.attempts > 0 && (
-                      <span className="section-sub tabular-nums" style={{ fontSize: '0.84rem' }}>
-                        Cao nhất: {selectedMastery.bestScore}/{selectedMastery.bestTotal}
-                      </span>
-                    )}
-                  </div>
-                  <h3>{selectedTopic.title}</h3>
-                  <p className="focus-desc" style={{ marginTop: 6 }}>
-                    {selectedTopic.shortDesc}
-                  </p>
-                </div>
-
-                <div className="focus-actions">
+                <h2 className="stage-play-title">{selectedTopic.title}</h2>
+                <p className="stage-play-desc">{selectedTopic.shortDesc}</p>
+                <div className="stage-play-actions">
                   <button
                     id={`btn-start-${selectedTopic.id}`}
                     type="button"
                     className="btn btn-world btn-lg"
+                    style={{
+                      flex: 1,
+                      ['--world-color' as string]: selectedPalette.bg,
+                      ['--world-dark' as string]: selectedPalette.lip,
+                    }}
                     onClick={() => onStartTopic(selectedTopic)}
                   >
-                    <span>
-                      {selectedMastery?.attempts ? 'Luyện tập lại' : 'Bắt đầu phiêu lưu'}
-                    </span>
+                    <span>{selectedMastery?.attempts ? 'Chơi lại' : 'Chơi ngay'}</span>
                     <NavIcon name="arrow-right" size={18} />
                   </button>
                   <button
@@ -522,107 +340,112 @@ export function HomeView({
                     type="button"
                     className="btn btn-secondary"
                     onClick={() => onOpenTheory(selectedTopic)}
+                    title="Xem mẹo học nhanh"
                   >
-                    <NavIcon name="book" size={16} />
-                    <span>Xem mẹo học nhanh</span>
+                    <NavIcon name="book" size={17} />
+                    <span>Mẹo</span>
                   </button>
                 </div>
-              </div>
+              </>
             )}
+          </div>
+        </div>
+      </section>
 
-            {/* Mistake Notebook Review Card */}
-            {progress.mistakeBank.length > 0 && (
-              <div id="card-mistake-review" className="mistake-alert-card">
-                <div>
-                  <strong style={{ fontSize: '0.95rem', color: 'var(--brand-rose-ink)' }}>
-                    Sổ tay lỗi sai ({progress.mistakeBank.length} câu)
-                  </strong>
-                  <p className="section-sub" style={{ fontSize: '0.82rem', marginTop: 2 }}>
-                    Ôn lại để gỡ câu sai và nhận thêm sao!
-                  </p>
-                </div>
-                <button
-                  id="btn-start-mistake-review"
-                  type="button"
-                  className="btn btn-coral btn-sm"
-                  onClick={onStartMistakeReview}
-                >
-                  Ôn lại ngay
-                </button>
-              </div>
-            )}
-
-            {/* Daily Goal Ring + 3 Daily Quests */}
-            <div className="daily-quests-card">
-              <div className="daily-ring-head">
-                <div className="daily-ring-wrap">
-                  <svg width="58" height="58" viewBox="0 0 60 60" aria-hidden="true">
-                    <circle cx="30" cy="30" r={dailyR} fill="none" stroke="#E2E8F0" strokeWidth="6" />
-                    <circle
-                      cx="30"
-                      cy="30"
-                      r={dailyR}
-                      fill="none"
-                      stroke="#22C55E"
-                      strokeWidth="6"
-                      strokeLinecap="round"
-                      strokeDasharray={dailyCirc}
-                      strokeDashoffset={dailyCirc * (1 - dailyPct / 100)}
-                      transform="rotate(-90 30 30)"
-                      style={{ transition: 'stroke-dashoffset 320ms var(--ease-snappy)' }}
-                    />
-                  </svg>
-                  <span className="daily-ring-val">{dailyPct}%</span>
-                </div>
-                <div className="daily-ring-info">
-                  <strong style={{ fontSize: '0.98rem' }}>Nhiệm vụ hôm nay</strong>
-                  <span className="section-sub tabular-nums" style={{ fontSize: '0.82rem' }}>
-                    {dailyCount}/{DAILY_TARGET} câu · Chuỗi {progress.streakDays} ngày
-                  </span>
-                </div>
-              </div>
-
-              <div className="quest-mini-list">
-                {DAILY_QUESTS.map((q) => {
-                  const done = progress.dailyClaimedQuests.includes(q.id);
-                  const info = q.progressInfo(progress);
-                  return (
-                    <div key={q.id} className={`quest-mini-row ${done ? 'is-done' : ''}`}>
-                      <span className="quest-check">
-                        {done && <NavIcon name="check" size={12} />}
-                      </span>
-                      <span className="quest-mini-title">{q.title}</span>
-                      <span className="quest-mini-reward tabular-nums">
-                        {done ? 'Xong' : `${info.label} · +${q.rewardStars}★`}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
+      {/* Single Clean Activity Dock Below Stage (Zero cluttered stacked boxes) */}
+      <section className="home-dock" aria-label="Nhiệm vụ hôm nay và lối tắt nhanh">
+        {/* Daily Goal + 3 Compact Quests */}
+        <div className="dock-quests">
+          <div className="dock-ring">
+            <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+              <circle cx="24" cy="24" r={dailyR} fill="none" stroke="#E2E8F0" strokeWidth="5" />
+              <circle
+                cx="24"
+                cy="24"
+                r={dailyR}
+                fill="none"
+                stroke="#10B981"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeDasharray={dailyCirc}
+                strokeDashoffset={dailyCirc * (1 - dailyPct / 100)}
+                transform="rotate(-90 24 24)"
+              />
+            </svg>
+            <span className="dock-ring-val tabular-nums">{dailyPct}%</span>
+          </div>
+          <div className="dock-quests-body">
+            <div className="dock-quests-head">
+              <strong>Nhiệm vụ hôm nay</strong>
+              <span className="dock-quests-sub tabular-nums">
+                {dailyCount}/{DAILY_TARGET} câu
+              </span>
             </div>
-
-            <button
-              id="banner-times-table"
-              type="button"
-              className="quick-tools-link"
-              onClick={onGoTools}
-            >
-              <div className="quick-tools-left">
-                <div className="icon-tile icon-tile-solid" style={{ background: 'var(--brand-blue)', boxShadow: '0 3px 0 var(--brand-blue-lip)' }}>
-                  <NavIcon name="tools" size={20} />
-                </div>
-                <div>
-                  <strong style={{ fontSize: '0.95rem', display: 'block' }}>
-                    Xưởng Đồ Chơi Toán Học
-                  </strong>
-                  <span className="section-sub" style={{ fontSize: '0.8rem' }}>
-                    Cửu chương · Phân số · Đồng hồ
+            <div className="dock-quest-chips">
+              {DAILY_QUESTS.map((q) => {
+                const done = progress.dailyClaimedQuests.includes(q.id);
+                const info = q.progressInfo(progress);
+                return (
+                  <span
+                    key={q.id}
+                    className={`dock-quest-chip ${done ? 'is-done' : ''}`}
+                    title={q.description}
+                  >
+                    {done ? '✓ ' : ''}
+                    {q.title} · {done ? 'Xong' : info.label}
                   </span>
-                </div>
-              </div>
-              <NavIcon name="arrow-right" size={18} />
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Mistake Notebook Alert (only when mistakes exist) */}
+        {progress.mistakeBank.length > 0 && (
+          <div id="card-mistake-review" className="dock-mistake">
+            <span className="dock-mistake-text">
+              <strong>Sổ lỗi sai</strong> ({progress.mistakeBank.length} câu)
+            </span>
+            <button
+              id="btn-start-mistake-review"
+              type="button"
+              className="btn btn-coral btn-sm"
+              onClick={onStartMistakeReview}
+            >
+              Ôn ngay
             </button>
-          </aside>
+          </div>
+        )}
+
+        {/* Quick Action Pills */}
+        <div className="dock-actions">
+          <button
+            id="banner-speed-challenge"
+            type="button"
+            className="dock-action-btn dock-action-amber"
+            onClick={onGoSpeed}
+          >
+            <NavIcon name="speed" size={17} />
+            <span>Đua 60s</span>
+          </button>
+          <button
+            id="banner-times-table"
+            type="button"
+            className="dock-action-btn dock-action-sky"
+            onClick={onGoTools}
+          >
+            <NavIcon name="tools" size={17} />
+            <span>Xưởng toán</span>
+          </button>
+          <button
+            id="btn-open-worksheet"
+            type="button"
+            className="dock-action-btn"
+            onClick={onOpenWorksheet}
+          >
+            <NavIcon name="printer" size={17} />
+            <span>Phiếu A4</span>
+          </button>
         </div>
       </section>
     </div>

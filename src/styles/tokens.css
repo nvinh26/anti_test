@@ -1,49 +1,49 @@
 :root {
-  /* Warm Sunlit Storybook Adventure Palette (Ages 6–11) */
-  --bg-canvas: #fffdf5;
+  /* Luminous Modern Kids Game Palette (Pixar × Apple × Nintendo) */
+  --bg-canvas: #f5f8fc;
   --bg-surface: #ffffff;
-  --bg-muted: #fef9e7;
-  --bg-subtle: rgba(253, 230, 138, 0.27);
+  --bg-muted: #eef3f9;
+  --bg-subtle: #e2eaf4;
 
-  --card-rim: #e2e8f0;
-  --card-lip: #cbd5e1;
+  --card-rim: rgba(15, 23, 42, 0.06);
+  --card-lip: rgba(15, 23, 42, 0.06);
 
-  --border-hairline: rgba(15, 23, 42, 0.1);
-  --border-subtle: rgba(15, 23, 42, 0.16);
+  --border-hairline: rgba(15, 23, 42, 0.07);
+  --border-subtle: rgba(15, 23, 42, 0.12);
 
-  --ink-primary: #0f172a;
-  --ink-secondary: #334155;
+  --ink-primary: #111827;
+  --ink-secondary: #475569;
   --ink-muted: #64748b;
 
-  /* Core Brand Toy-Craft Accents */
-  --brand-green: #22c55e;
-  --brand-green-hover: #1cb253;
-  --brand-green-lip: #15803d;
-  --brand-green-soft: #dcfce7;
-  --brand-green-ink: #14532d;
+  /* Refined Vibrant Game Accents */
+  --brand-green: #10b981;
+  --brand-green-hover: #059669;
+  --brand-green-lip: #047857;
+  --brand-green-soft: #ecfdf5;
+  --brand-green-ink: #065f46;
 
   --brand-amber: #f59e0b;
-  --brand-amber-hover: #e59007;
+  --brand-amber-hover: #d97706;
   --brand-amber-lip: #b45309;
-  --brand-amber-soft: #fef3c7;
-  --brand-amber-ink: #78350f;
+  --brand-amber-soft: #fffbeb;
+  --brand-amber-ink: #92400e;
 
   --brand-blue: #0ea5e9;
-  --brand-blue-hover: #0892d1;
+  --brand-blue-hover: #0284c7;
   --brand-blue-lip: #0369a1;
-  --brand-blue-soft: #e0f2fe;
-  --brand-blue-ink: #0c4a6e;
+  --brand-blue-soft: #f0f9ff;
+  --brand-blue-ink: #075985;
 
   --brand-rose: #f43f5e;
-  --brand-rose-hover: #e13250;
+  --brand-rose-hover: #e11d48;
   --brand-rose-lip: #be123c;
-  --brand-rose-soft: #ffe4e6;
-  --brand-rose-ink: #881337;
+  --brand-rose-soft: #fff1f2;
+  --brand-rose-ink: #9f1239;
 
   --brand-pink: #ec4899;
   --brand-pink-lip: #be185d;
-  --brand-pink-soft: #fce7f3;
-  --brand-pink-ink: #831843;
+  --brand-pink-soft: #fdf2f8;
+  --brand-pink-ink: #9d174d;
 
   --brand-violet: #8b5cf6;
   --brand-violet-lip: #6d28d9;
@@ -51,60 +51,61 @@
   --brand-violet-ink: #5b21b6;
 
   --brand-teal: #14b8a6;
-  --brand-teal-hover: #0fa393;
+  --brand-teal-hover: #0d9488;
   --brand-teal-lip: #0f766e;
-  --brand-teal-soft: #ccfbf1;
-  --brand-teal-ink: #134e4a;
+  --brand-teal-soft: #f0fdfa;
+  --brand-teal-ink: #115e59;
 
-  /* Grade 1–5 Joyful Storybook World Accents */
-  --grade-1: #22c55e;
-  --grade-1-dark: #15803d;
-  --grade-1-soft: #dcfce7;
-  --grade-1-ink: #14532d;
-  --grade-1-sky: #e0f9ff;
+  /* Grade 1–5 Harmonious World Accents */
+  --grade-1: #10b981;
+  --grade-1-dark: #047857;
+  --grade-1-soft: #ecfdf5;
+  --grade-1-ink: #065f46;
+  --grade-1-sky: #e3f4ff;
 
   --grade-2: #f59e0b;
   --grade-2-dark: #b45309;
-  --grade-2-soft: #fef3c7;
-  --grade-2-ink: #78350f;
-  --grade-2-sky: #fff7d6;
+  --grade-2-soft: #fffbeb;
+  --grade-2-ink: #92400e;
+  --grade-2-sky: #fff6dc;
 
   --grade-3: #0ea5e9;
   --grade-3-dark: #0369a1;
-  --grade-3-soft: #e0f2fe;
-  --grade-3-ink: #0c4a6e;
-  --grade-3-sky: #dff9fe;
+  --grade-3-soft: #f0f9ff;
+  --grade-3-ink: #075985;
+  --grade-3-sky: #dff5ff;
 
   --grade-4: #f43f5e;
   --grade-4-dark: #be123c;
-  --grade-4-soft: #ffe4e6;
-  --grade-4-ink: #881337;
-  --grade-4-sky: #fff0f3;
+  --grade-4-soft: #fff1f2;
+  --grade-4-ink: #9f1239;
+  --grade-4-sky: #ffecef;
 
   --grade-5: #14b8a6;
   --grade-5-dark: #0f766e;
-  --grade-5-soft: #ccfbf1;
-  --grade-5-ink: #134e4a;
-  --grade-5-sky: #e6fffa;
+  --grade-5-soft: #f0fdfa;
+  --grade-5-ink: #115e59;
+  --grade-5-sky: #e4fbf7;
 
   /* Rounded Friendly Typography */
   --font-display: 'Nunito', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   --font-body: 'Nunito', 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
 
-  /* Chunky Toy-Craft Radii */
+  /* Smooth Soft Radii */
   --radius-sm: 12px;
-  --radius-md: 18px;
-  --radius-lg: 24px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
   --radius-xl: 28px;
   --radius-pill: 999px;
 
-  /* Tactile Storybook Elevation */
-  --shadow-sm: 0 3px 0 #cbd5e1, 0 8px 18px -8px rgba(15, 23, 42, 0.1);
-  --shadow-md: 0 5px 0 #cbd5e1, 0 14px 28px -14px rgba(15, 23, 42, 0.12);
-  --shadow-pill: 0 3px 0 #15803d, 0 6px 14px -6px rgba(21, 128, 61, 0.35);
+  /* Silky Diffuse Apple/Nintendo Shadows (Zero chunky grey lips) */
+  --shadow-sm: 0 2px 10px -2px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 12px 32px -10px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 24px 54px -16px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.05);
+  --shadow-pill: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
 
   /* Layout */
-  --container-max: 1140px;
+  --container-max: 1180px;
   --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-fast: 150ms;

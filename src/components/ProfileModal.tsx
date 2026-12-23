@@ -90,7 +90,7 @@ export function ProfileModal({
                   onClick={() => setAvatar(item.id)}
                   aria-pressed={selected}
                 >
-                  <AvatarBadge id={item.id} size={48} />
+                  <AvatarBadge id={item.id} size={58} />
                   <span>{item.label}</span>
                 </button>
               );

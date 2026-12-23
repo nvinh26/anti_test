@@ -16,7 +16,7 @@ interface HeaderProps {
 }
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: 'home' | 'speed' | 'tools' | 'progress' }[] = [
-  { id: 'home', label: 'Lộ trình', icon: 'home' },
+  { id: 'home', label: 'Bản đồ', icon: 'home' },
   { id: 'speed', label: 'Tốc độ', icon: 'speed' },
   { id: 'tools', label: 'Khám phá', icon: 'tools' },
   { id: 'progress', label: 'Thành tích', icon: 'progress' },
