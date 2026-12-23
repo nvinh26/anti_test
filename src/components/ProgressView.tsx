@@ -1,10 +1,11 @@
 import { useState } from 'react';
+import { AVATARS, getMascotRank, MASCOT_RANKS } from '../data/avatars';
 import { BADGES, DAILY_QUESTS } from '../data/badges';
 import { getTopicsByGrade, GRADES } from '../data/curriculum';
 import type { ProgressState } from '../types/math';
 import { getLastNDaysISO } from '../utils/storage';
-import { AvatarBadge } from './Avatars';
 import { BadgeIcon, FlameIcon, NavIcon, StarIcon } from './Icons';
+import { MascotCompanion } from './MascotCompanion';
 
 interface ProgressViewProps {
   progress: ProgressState;
@@ -28,6 +29,8 @@ export function ProgressView({
       ? Math.round((progress.totalCorrect / progress.totalAnswered) * 100)
       : 0;
   const bestSpeed = Math.max(...Object.values(progress.speedHighScores), 0);
+  const rank = getMascotRank(progress.totalStars);
+  const companionMeta = AVATARS.find((a) => a.id === progress.avatarId) ?? AVATARS[0];
   const last7Days = getLastNDaysISO(7).map((d) => ({
     ...d,
     count: progress.dailyHistory[d.iso] ?? (d.isToday ? progress.dailyGoalCount : 0),
@@ -36,37 +39,87 @@ export function ProgressView({
 
   return (
     <div className="progress-view">
-      {/* Profile & Quick Parent Actions Banner */}
-      <section className="paper-card profile-banner" aria-label="Hồ sơ học sinh">
-        <div className="profile-banner-left">
-          <AvatarBadge id={progress.avatarId} size={58} />
-          <div>
-            <h1 style={{ fontSize: 'clamp(1.35rem, 2.2vw, 1.85rem)' }}>
-              {progress.playerName}
-            </h1>
-            <p className="section-sub">
-              Học viên Vườn Toán Nhỏ · Đã mở {progress.unlockedBadges.length}/{BADGES.length} huy hiệu
-            </p>
+      {/* Mascot Home & Star Evolution Roadmap */}
+      <section className="paper-card mascot-home-card" aria-label="Ngôi nhà linh vật và tiến hóa">
+        <div className="profile-banner">
+          <div className="profile-banner-left">
+            <div className="mascot-home-avatar" style={{ background: companionMeta.bg }}>
+              <MascotCompanion
+                id={progress.avatarId}
+                tier={rank.current.tier}
+                mood="cheering"
+                size={92}
+              />
+            </div>
+            <div>
+              <span
+                className="evo-rank-chip tabular-nums"
+                style={{
+                  background: rank.current.softBg,
+                  color: rank.current.lipColor,
+                  borderColor: rank.current.color,
+                  marginBottom: 6,
+                  display: 'inline-flex',
+                }}
+              >
+                Cấp {rank.current.tier} · {rank.current.title}
+              </span>
+              <h1 style={{ fontSize: 'clamp(1.4rem, 2.4vw, 1.95rem)' }}>
+                Ngôi nhà của {progress.playerName}
+              </h1>
+              <p className="section-sub" style={{ marginTop: 4 }}>
+                Bạn đồng hành: <strong>{companionMeta.title}</strong> · Đã mở {progress.unlockedBadges.length}/{BADGES.length} huy hiệu
+              </p>
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              id="btn-progress-edit-profile"
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onOpenProfile}
+            >
+              Đổi bạn đồng hành
+            </button>
+            <button
+              id="btn-progress-worksheet"
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={onOpenWorksheet}
+            >
+              <NavIcon name="printer" size={16} />
+              <span>Tạo phiếu bài tập A4</span>
+            </button>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            id="btn-progress-edit-profile"
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={onOpenProfile}
-          >
-            Đổi hồ sơ
-          </button>
-          <button
-            id="btn-progress-worksheet"
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={onOpenWorksheet}
-          >
-            <NavIcon name="printer" size={16} />
-            <span>Tạo phiếu bài tập A4</span>
-          </button>
+
+        <div className="evolution-roadmap" aria-label="Lộ trình tiến hóa 5 cấp">
+          {MASCOT_RANKS.map((stage) => {
+            const unlocked = progress.totalStars >= stage.minStars;
+            const isCurrent = rank.current.tier === stage.tier;
+            return (
+              <div
+                key={stage.tier}
+                className={`evo-stage-card ${unlocked ? 'is-unlocked' : ''} ${isCurrent ? 'is-current' : ''}`}
+                style={
+                  {
+                    '--stage-color': stage.color,
+                    '--stage-soft': stage.softBg,
+                    '--stage-lip': stage.lipColor,
+                  } as React.CSSProperties
+                }
+              >
+                <div className="evo-stage-badge tabular-nums">
+                  Cấp {stage.tier}
+                </div>
+                <strong className="evo-stage-title">{stage.title}</strong>
+                <span className="evo-stage-acc">{stage.accessoryLabel}</span>
+                <span className="evo-stage-req tabular-nums">
+                  {unlocked ? 'Đã mở khóa' : `${stage.minStars} ★`}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </section>
 

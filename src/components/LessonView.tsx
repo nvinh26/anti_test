@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AVATARS, CHOICE_CANDY_COLORS, getMascotRank } from '../data/avatars';
 import { BADGES } from '../data/badges';
 import { getTopicById } from '../data/curriculum';
 import { checkAnswer } from '../engine/mathUtils';
-import type { GradeLevel, LessonKind, Question } from '../types/math';
+import type { AvatarId, GradeLevel, LessonKind, Question } from '../types/math';
 import {
   playClickSound,
   playCompleteSound,
@@ -12,6 +13,7 @@ import {
 import { mathPromptToSpeechText, speakVietnamese, stopSpeaking } from '../utils/speech';
 import { ConfettiBurst } from './ConfettiBurst';
 import { BadgeIcon, FlameIcon, NavIcon, StarIcon } from './Icons';
+import { MascotCompanion } from './MascotCompanion';
 import { MathText } from './MathText';
 import { MathVisual } from './MathVisual';
 import { Numpad } from './Numpad';
@@ -30,6 +32,9 @@ export interface ActiveLesson {
 interface LessonViewProps {
   lesson: ActiveLesson;
   soundEnabled: boolean;
+  avatarId: AvatarId;
+  playerName: string;
+  totalStars: number;
   onRecordAnswer: (
     isCorrect: boolean,
     combo: number,
@@ -66,11 +71,16 @@ const EXAM_SECONDS = 600;
 export function LessonView({
   lesson,
   soundEnabled,
+  avatarId,
+  playerName,
+  totalStars,
   onRecordAnswer,
   onFinishLesson,
   onReplay,
   onExit,
 }: LessonViewProps) {
+  const rank = getMascotRank(totalStars);
+  const companionMeta = AVATARS.find((a) => a.id === avatarId) ?? AVATARS[0];
   const [index, setIndex] = useState(0);
   const [inputVal, setInputVal] = useState('');
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);
@@ -242,6 +252,12 @@ export function LessonView({
       <div className="lesson-view">
         <ConfettiBurst active={celebrate} />
         <section className="paper-card summary-card" aria-label="Kết quả bài học">
+          <MascotCompanion
+            id={avatarId}
+            tier={rank.current.tier}
+            mood={celebrate ? 'cheering' : 'encouraging'}
+            size={108}
+          />
           <div className="stars-row" aria-label={`Đạt ${summary.starsEarned} trên 3 sao`}>
             {[1, 2, 3].map((s) => (
               <StarIcon key={s} filled={s <= summary.starsEarned} size={42} />
@@ -491,6 +507,42 @@ export function LessonView({
           </div>
         )}
 
+        <div
+          className={`companion-cheer-strip is-${status}`}
+          aria-live="polite"
+        >
+          <MascotCompanion
+            id={avatarId}
+            tier={rank.current.tier}
+            mood={
+              status === 'correct'
+                ? 'cheering'
+                : status === 'wrong'
+                  ? 'encouraging'
+                  : combo >= 2
+                    ? 'cheering'
+                    : showHint
+                      ? 'thinking'
+                      : 'happy'
+            }
+            size={64}
+          />
+          <div className="companion-cheer-bubble">
+            <strong className="companion-cheer-name">{companionMeta.label}</strong>
+            <span>
+              {status === 'correct'
+                ? `${praise} ${playerName} đỉnh quá!`
+                : status === 'wrong'
+                  ? `Không sao đâu ${playerName}, xem giải thích rồi thử câu tiếp nhé!`
+                  : combo >= 2
+                    ? `Đang đúng ${combo} câu liên tiếp! Giữ phong độ nha ${playerName}!`
+                    : showHint
+                      ? 'Xem gợi ý nhỏ phía trên để giải nhanh hơn nè!'
+                      : `${playerName} bình tĩnh tính nhé, cần thì bấm Nháp hoặc Đọc đề!`}
+            </span>
+          </div>
+        </div>
+
         {showScratchpad && <Scratchpad questionId={currentQ.id} />}
 
         {currentQ.visual.kind !== 'none' && currentQ.mode === 'input' ? (
@@ -533,6 +585,7 @@ export function LessonView({
                 {currentQ.options.map((opt, idx) => {
                   const isCorrectOpt = opt === currentQ.correctAnswer;
                   const isPicked = opt === selectedChoice;
+                  const candy = CHOICE_CANDY_COLORS[idx % CHOICE_CANDY_COLORS.length];
                   let cls = 'choice-btn';
                   if (status !== 'answering') {
                     if (isCorrectOpt) cls += ' is-correct';
@@ -547,8 +600,12 @@ export function LessonView({
                       disabled={status !== 'answering'}
                       onClick={() => handleAnswer(opt)}
                     >
-                      <span className="choice-key" aria-hidden="true">
-                        {idx + 1}
+                      <span
+                        className="choice-key"
+                        style={{ background: candy.bg, color: candy.ink }}
+                        aria-hidden="true"
+                      >
+                        {candy.letter}
                       </span>
                       <span>
                         <MathText text={opt} />

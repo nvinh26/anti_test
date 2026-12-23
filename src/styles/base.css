@@ -14,17 +14,41 @@ body {
   margin: 0;
   min-height: 100vh;
   font-family: var(--font-body);
-  font-weight: 400;
+  font-weight: 600;
   line-height: 1.55;
   color: var(--ink-primary);
   background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(ellipse 960px 560px at 8% -6%, rgba(16, 185, 129, 0.065), transparent 65%),
-    radial-gradient(ellipse 900px 540px at 94% -4%, rgba(37, 99, 235, 0.06), transparent 65%),
-    radial-gradient(ellipse 760px 440px at 50% 104%, rgba(245, 158, 11, 0.045), transparent 70%);
-  background-attachment: fixed;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Daytime storybook sky backdrop per selected grade world */
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, var(--grade-1-sky) 0%, #fffdf5 420px, #fffdf5 100%);
+  transition: background 320ms var(--ease-snappy);
+}
+
+.app-shell[data-grade='1'] {
+  background: linear-gradient(180deg, var(--grade-1-sky) 0%, #f0fdf4 220px, #fffdf5 460px);
+}
+
+.app-shell[data-grade='2'] {
+  background: linear-gradient(180deg, var(--grade-2-sky) 0%, #fffbeb 230px, #fffdf5 460px);
+}
+
+.app-shell[data-grade='3'] {
+  background: linear-gradient(180deg, var(--grade-3-sky) 0%, #f0f9ff 230px, #fffdf5 460px);
+}
+
+.app-shell[data-grade='4'] {
+  background: linear-gradient(180deg, var(--grade-4-sky) 0%, #fff5f5 230px, #fffdf5 460px);
+}
+
+.app-shell[data-grade='5'] {
+  background: linear-gradient(180deg, var(--grade-5-sky) 0%, #f0fdfa 230px, #fffdf5 460px);
 }
 
 img,
@@ -53,24 +77,24 @@ h4 {
   margin: 0;
   color: var(--ink-primary);
   line-height: 1.18;
-  letter-spacing: -0.028em;
+  letter-spacing: -0.02em;
 }
 
 h1 {
-  font-size: clamp(2rem, 3.6vw, 2.85rem);
-  font-weight: 800;
+  font-size: clamp(1.95rem, 3.4vw, 2.7rem);
+  font-weight: 900;
 }
 
 h2 {
-  font-size: clamp(1.32rem, 2.2vw, 1.68rem);
-  font-weight: 800;
-  letter-spacing: -0.024em;
+  font-size: clamp(1.36rem, 2.2vw, 1.72rem);
+  font-weight: 900;
+  letter-spacing: -0.018em;
 }
 
 h3 {
-  font-size: clamp(1.04rem, 1.4vw, 1.18rem);
-  font-weight: 700;
-  letter-spacing: -0.016em;
+  font-size: clamp(1.06rem, 1.4vw, 1.22rem);
+  font-weight: 800;
+  letter-spacing: -0.012em;
 }
 
 p {
@@ -94,29 +118,29 @@ p {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--brand-blue);
+  outline: 3px solid var(--brand-blue);
   outline-offset: 2px;
 }
 
-/* Tactile Game-Inspired Primary CTAs + Clean Minimal Secondary Buttons */
+/* Chunky 3D Toy-Craft Game Buttons */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 10px 18px;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
+  min-height: 46px;
+  padding: 10px 20px;
+  border-radius: 18px;
+  border: 2px solid transparent;
   font-family: var(--font-display);
-  font-size: 0.94rem;
-  font-weight: 700;
+  font-size: 0.96rem;
+  font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.01em;
   text-decoration: none;
   user-select: none;
   transition:
-    transform var(--dur-fast) var(--ease-snappy),
+    transform var(--dur-fast) var(--ease-bounce),
     box-shadow var(--dur-fast) var(--ease-snappy),
     background-color var(--dur-fast) var(--ease-snappy),
     border-color var(--dur-fast) var(--ease-snappy),
@@ -132,71 +156,90 @@ p {
 .btn-primary {
   background: var(--brand-green);
   color: #fff;
-  box-shadow: 0 4px 0 var(--brand-green-lip), 0 10px 20px -10px rgba(16, 185, 129, 0.55);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.32),
+    0 4px 0 var(--brand-green-lip),
+    0 10px 20px -10px rgba(21, 128, 61, 0.55);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--brand-green-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brand-green-lip);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--brand-green-lip);
 }
 
 .btn-world {
   background: var(--world-color, var(--brand-green));
   color: #fff;
-  box-shadow: 0 4px 0 var(--world-dark, var(--brand-green-lip)), 0 10px 22px -10px rgba(15, 23, 42, 0.35);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.32),
+    0 4px 0 var(--world-dark, var(--brand-green-lip)),
+    0 10px 22px -10px rgba(15, 23, 42, 0.3);
 }
 
 .btn-world:hover:not(:disabled) {
-  filter: brightness(1.04);
-  transform: translateY(-1px);
+  filter: brightness(1.05);
+  transform: translateY(-2px);
 }
 
 .btn-world:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--world-dark, var(--brand-green-lip));
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--world-dark, var(--brand-green-lip));
 }
 
 .btn-amber {
   background: var(--brand-amber);
   color: #fff;
-  box-shadow: 0 4px 0 var(--brand-amber-lip), 0 10px 20px -10px rgba(245, 158, 11, 0.55);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    0 4px 0 var(--brand-amber-lip),
+    0 10px 20px -10px rgba(180, 83, 9, 0.5);
 }
 
 .btn-amber:hover:not(:disabled) {
   background: var(--brand-amber-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .btn-amber:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brand-amber-lip);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--brand-amber-lip);
 }
 
 .btn-sky {
   background: var(--brand-blue);
   color: #fff;
-  box-shadow: 0 4px 0 var(--brand-blue-lip), 0 10px 20px -10px rgba(37, 99, 235, 0.45);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.32),
+    0 4px 0 var(--brand-blue-lip),
+    0 10px 20px -10px rgba(3, 105, 161, 0.45);
 }
 
 .btn-sky:hover:not(:disabled) {
   background: var(--brand-blue-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .btn-sky:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--brand-blue-lip);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2), 0 1px 0 var(--brand-blue-lip);
 }
 
 .btn-coral {
   background: var(--brand-rose);
   color: #fff;
-  box-shadow: 0 4px 0 var(--brand-rose-lip);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 4px 0 var(--brand-rose-lip);
+}
+
+.btn-coral:hover:not(:disabled) {
+  background: var(--brand-rose-hover);
+  transform: translateY(-2px);
 }
 
 .btn-coral:active:not(:disabled) {
@@ -207,17 +250,20 @@ p {
 .btn-secondary {
   background: var(--bg-surface);
   color: var(--ink-primary);
-  border-color: var(--border-subtle);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--card-rim);
+  box-shadow: 0 3px 0 var(--card-lip);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--bg-muted);
+  background: #fffbeb;
+  border-color: #fcd34d;
+  box-shadow: 0 3px 0 #fbbf24;
   transform: translateY(-1px);
 }
 
 .btn-secondary:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--card-lip);
 }
 
 .btn-ghost {
@@ -230,22 +276,22 @@ p {
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: var(--bg-muted);
+  background: rgba(254, 243, 199, 0.65);
   color: var(--ink-primary);
 }
 
 .btn-lg {
-  min-height: 50px;
-  padding: 12px 24px;
-  font-size: 0.98rem;
-  border-radius: 16px;
+  min-height: 52px;
+  padding: 13px 24px;
+  font-size: 1.02rem;
+  border-radius: 20px;
 }
 
 .btn-sm {
-  min-height: 36px;
-  padding: 6px 13px;
-  font-size: 0.85rem;
-  border-radius: 11px;
+  min-height: 38px;
+  padding: 6px 14px;
+  font-size: 0.86rem;
+  border-radius: 13px;
 }
 
 /* Inline stacked fraction markup */
@@ -263,13 +309,13 @@ p {
   margin: 0 0.16em;
   line-height: 1.06;
   font-size: 0.85em;
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
 .math-frac-num {
   padding: 0 0.3em 0.08em;
-  border-bottom: 2px solid currentColor;
+  border-bottom: 2.2px solid currentColor;
   min-width: 1.25em;
   text-align: center;
 }
@@ -278,6 +324,22 @@ p {
   padding: 0.08em 0.3em 0;
   min-width: 1.25em;
   text-align: center;
+}
+
+@keyframes mascotFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes mascotCheer {
+  0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+  25% { transform: translateY(-7px) rotate(-3deg) scale(1.04); }
+  75% { transform: translateY(-7px) rotate(3deg) scale(1.04); }
+}
+
+@keyframes calloutBounce {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50% { transform: translateX(-50%) translateY(-4px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

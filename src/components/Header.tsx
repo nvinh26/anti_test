@@ -1,3 +1,4 @@
+import { getMascotRank } from '../data/avatars';
 import type { AppTab, AvatarId } from '../types/math';
 import { AvatarBadge } from './Avatars';
 import { FlameIcon, NavIcon, StarIcon } from './Icons';
@@ -32,6 +33,7 @@ export function Header({
   avatarId,
   onOpenProfile,
 }: HeaderProps) {
+  const rank = getMascotRank(totalStars);
   return (
     <>
       <header className="app-header">
@@ -93,6 +95,9 @@ export function Header({
             >
               <AvatarBadge id={avatarId} size={26} />
               <span className="profile-pill-name">{playerName}</span>
+              <span className="profile-pill-rank tabular-nums">
+                Cấp {rank.current.tier}
+              </span>
             </button>
           </div>
         </div>

@@ -56,9 +56,9 @@ export function ToolsView({ onStartTableDrill, onStartTopicById }: ToolsViewProp
     <div className="tools-view">
       <div className="section-heading-row">
         <div>
-          <h1>Phòng Khám Phá Toán Học</h1>
+          <h1>Xưởng Đồ Chơi Toán Học</h1>
           <p className="section-sub" style={{ marginTop: 4 }}>
-            Chạm, kéo và quan sát trực quan để hiểu sâu bản chất từng con số.
+            Chạm, kéo và xoay thử ngay để khám phá bí mật của những con số vui nhộn!
           </p>
         </div>
       </div>

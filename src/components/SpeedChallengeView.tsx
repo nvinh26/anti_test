@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CHOICE_CANDY_COLORS, getMascotRank } from '../data/avatars';
 import { GRADES } from '../data/curriculum';
 import { checkAnswer } from '../engine/mathUtils';
 import { generateSpeedQuestion } from '../engine/questionGenerator';
@@ -6,6 +7,7 @@ import type { GradeLevel, ProgressState, Question } from '../types/math';
 import { playCompleteSound, playCorrectSound, playWrongSound } from '../utils/sound';
 import { ConfettiBurst } from './ConfettiBurst';
 import { FlameIcon, NavIcon, StarIcon } from './Icons';
+import { MascotCompanion } from './MascotCompanion';
 import { MathText } from './MathText';
 
 interface SpeedChallengeViewProps {
@@ -140,15 +142,19 @@ export function SpeedChallengeView({
   const radius = 28;
   const circ = 2 * Math.PI * radius;
   const offset = circ * (1 - timeLeft / DURATION_SEC);
-  const ringColor = timeLeft <= 10 ? '#E05A47' : timeLeft <= 20 ? '#F5A623' : '#2D965B';
+  const ringColor = timeLeft <= 10 ? '#F43F5E' : timeLeft <= 20 ? '#F59E0B' : '#22C55E';
+  const rank = getMascotRank(progress.totalStars);
 
   if (phase === 'ready') {
     return (
       <div className="speed-view">
         <section className="paper-card speed-intro-card">
-          <div className="icon-tile" style={{ width: 60, height: 60, background: 'var(--brand-amber-soft)', color: 'var(--brand-amber)' }}>
-            <NavIcon name="speed" size={30} />
-          </div>
+          <MascotCompanion
+            id={progress.avatarId}
+            tier={rank.current.tier}
+            mood="cheering"
+            size={96}
+          />
           <div>
             <h1>Đua Tốc Độ 60 Giây</h1>
             <p className="section-sub" style={{ marginTop: 8, maxWidth: 460 }}>
@@ -193,6 +199,12 @@ export function SpeedChallengeView({
       <div className="speed-view">
         <ConfettiBurst active={Boolean(result?.isNewRecord && score > 0)} />
         <section className="paper-card summary-card">
+          <MascotCompanion
+            id={progress.avatarId}
+            tier={rank.current.tier}
+            mood={score >= 5 ? 'cheering' : 'encouraging'}
+            size={96}
+          />
           <div className="stars-row">
             {[1, 2, 3].map((s) => (
               <StarIcon key={s} filled={s <= (result?.starsEarned ?? 0)} size={38} />
@@ -285,7 +297,7 @@ export function SpeedChallengeView({
               flash === 'correct'
                 ? 'var(--brand-green)'
                 : flash === 'wrong'
-                  ? 'var(--brand-coral)'
+                  ? 'var(--brand-rose)'
                   : undefined,
             transition: 'border-color 140ms',
           }}
@@ -294,26 +306,35 @@ export function SpeedChallengeView({
             <MathText text={question.prompt} />
           </h1>
           <div className="choices-grid">
-            {(question.options ?? []).map((opt, idx) => (
-              <button
-                key={`${question.id}-${idx}`}
-                id={`speed-option-${idx}`}
-                type="button"
-                className="choice-btn"
-                onClick={(e) => {
-                  e.currentTarget.blur();
-                  handlePick(opt);
-                }}
-              >
-                <span className="choice-key" aria-hidden="true">{idx + 1}</span>
-                <span>
-                  <MathText text={opt} />
-                  {question.unitLabel && !opt.includes(question.unitLabel)
-                    ? ` ${question.unitLabel}`
-                    : ''}
-                </span>
-              </button>
-            ))}
+            {(question.options ?? []).map((opt, idx) => {
+              const candy = CHOICE_CANDY_COLORS[idx % CHOICE_CANDY_COLORS.length];
+              return (
+                <button
+                  key={`${question.id}-${idx}`}
+                  id={`speed-option-${idx}`}
+                  type="button"
+                  className="choice-btn"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    handlePick(opt);
+                  }}
+                >
+                  <span
+                    className="choice-key"
+                    style={{ background: candy.bg, color: candy.ink }}
+                    aria-hidden="true"
+                  >
+                    {candy.letter}
+                  </span>
+                  <span>
+                    <MathText text={opt} />
+                    {question.unitLabel && !opt.includes(question.unitLabel)
+                      ? ` ${question.unitLabel}`
+                      : ''}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </article>
       )}

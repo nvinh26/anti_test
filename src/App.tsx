@@ -149,7 +149,7 @@ export function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-grade={progress.selectedGrade}>
       <Header
         activeTab={activeTab}
         onSelectTab={handleSelectTab}
@@ -168,6 +168,9 @@ export function App() {
             key={lessonKey}
             lesson={activeLesson}
             soundEnabled={progress.soundEnabled}
+            avatarId={progress.avatarId}
+            playerName={progress.playerName}
+            totalStars={progress.totalStars}
             onRecordAnswer={recordAnswer}
             onFinishLesson={completeLessonSession}
             onReplay={replayActiveLesson}
@@ -194,6 +197,7 @@ export function App() {
                   setTheoryTopic(t);
                 }}
                 onOpenWorksheet={() => setWorksheetOpen(true)}
+                onOpenProfile={() => setProfileOpen(true)}
                 onGoSpeed={() => handleSelectTab('speed')}
                 onGoTools={() => handleSelectTab('tools')}
               />

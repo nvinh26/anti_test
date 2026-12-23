@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CHOICE_CANDY_COLORS } from '../data/avatars';
 import { getGradeMeta } from '../data/curriculum';
 import { checkAnswer } from '../engine/mathUtils';
 import { generatePreviewQuestion } from '../engine/questionGenerator';
@@ -61,13 +62,14 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
       className="hero-demo-card"
       style={{
         ['--world-color' as string]: gradeMeta.accentColor,
+        ['--world-dark' as string]: gradeMeta.darkColor,
         ['--world-soft' as string]: gradeMeta.softColor,
         ['--world-ink' as string]: gradeMeta.inkColor,
       }}
     >
       <div className="hero-demo-top">
         <span className="hero-demo-badge">
-          Thử nhanh · {gradeMeta.label}
+          Đố Vui Khởi Động · {gradeMeta.label}
         </span>
         <div style={{ display: 'flex', gap: 6 }}>
           <button
@@ -78,7 +80,7 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
             aria-label="Đọc đề câu hỏi"
             title="Đọc đề"
           >
-            <NavIcon name="speaker" size={15} />
+            <NavIcon name="speaker" size={16} />
           </button>
           <button
             id="btn-hero-refresh"
@@ -88,7 +90,7 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
             aria-label="Đổi câu hỏi thử nhanh"
             title="Đổi câu mới"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M21 12a9 9 0 11-2.64-6.36" />
               <path d="M21 3v6h-6" />
             </svg>
@@ -108,6 +110,7 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
         {(question.options ?? []).map((opt, idx) => {
           const isCorrect = opt === question.correctAnswer;
           const isPicked = opt === picked;
+          const candy = CHOICE_CANDY_COLORS[idx % CHOICE_CANDY_COLORS.length];
           let cls = 'hero-demo-choice';
           if (status !== 'idle') {
             if (isCorrect) cls += ' is-correct';
@@ -122,10 +125,19 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
               disabled={status !== 'idle'}
               onClick={() => handlePick(opt)}
             >
-              <MathText text={opt} />
-              {question.unitLabel && !opt.includes(question.unitLabel)
-                ? ` ${question.unitLabel}`
-                : ''}
+              <span
+                className="hero-choice-badge"
+                style={{ background: candy.bg, color: candy.ink }}
+                aria-hidden="true"
+              >
+                {candy.letter}
+              </span>
+              <span className="hero-choice-text">
+                <MathText text={opt} />
+                {question.unitLabel && !opt.includes(question.unitLabel)
+                  ? ` ${question.unitLabel}`
+                  : ''}
+              </span>
             </button>
           );
         })}
@@ -134,7 +146,7 @@ export function HeroDemoCard({ grade, soundEnabled, onRecordAnswer }: HeroDemoCa
       {status !== 'idle' && (
         <div className={`hero-demo-feedback ${status === 'correct' ? 'is-correct' : 'is-wrong'}`}>
           <span className="hero-demo-feedback-text">
-            <strong>{status === 'correct' ? 'Chính xác!' : 'Thử câu tiếp nhé!'}</strong>{' '}
+            <strong>{status === 'correct' ? 'Xuất sắc! +1 điểm vui!' : 'Thử câu tiếp nhé!'}</strong>{' '}
             <MathText text={question.explanation} />
           </span>
           <button

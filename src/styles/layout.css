@@ -8,13 +8,13 @@
   position: sticky;
   top: 0;
   z-index: 40;
-  height: 64px;
+  height: 68px;
   display: flex;
   align-items: center;
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(255, 253, 245, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 2px solid rgba(226, 232, 240, 0.9);
 }
 
 .header-inner {
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
 }
 
 .brand-btn {
@@ -40,30 +40,31 @@
 }
 
 .brand-logo {
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  box-shadow: 0 3px 0 #15803d;
 }
 
 .brand-title {
   font-family: var(--font-display);
-  font-size: 1.08rem;
-  font-weight: 800;
+  font-size: 1.15rem;
+  font-weight: 900;
   color: var(--ink-primary);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 
-/* Segmented Floating Pill Navigation */
+/* Playful Game HUD Segmented Nav */
 .header-nav {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
   padding: 4px;
   border-radius: var(--radius-pill);
-  background: var(--bg-muted);
-  border: 1px solid var(--border-hairline);
+  background: #ffffff;
+  border: 2px solid var(--card-rim);
+  box-shadow: 0 3px 0 #e2e8f0;
 }
 
 .nav-tab {
@@ -71,36 +72,40 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  min-height: 34px;
+  min-height: 36px;
   border-radius: var(--radius-pill);
   border: 0;
   background: transparent;
   font-family: var(--font-display);
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 800;
   color: var(--ink-secondary);
   white-space: nowrap;
   transition:
     background-color var(--dur-fast) var(--ease-snappy),
     color var(--dur-fast) var(--ease-snappy),
+    transform var(--dur-fast) var(--ease-bounce),
     box-shadow var(--dur-fast) var(--ease-snappy);
 }
 
-.nav-tab:hover {
+.nav-tab:hover:not(.is-active) {
   color: var(--ink-primary);
+  background: #fef9e7;
 }
 
 .nav-tab.is-active {
-  background: #fff;
-  color: var(--ink-primary);
-  font-weight: 700;
-  box-shadow: var(--shadow-pill);
+  background: var(--brand-green);
+  color: #ffffff;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.3),
+    0 3px 0 var(--brand-green-lip);
+  transform: translateY(-1px);
 }
 
 .header-stats {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -108,40 +113,51 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: var(--radius-pill);
   font-family: var(--font-display);
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 800;
   white-space: nowrap;
 }
 
 .stat-chip-star {
   color: var(--brand-amber-ink);
   background: var(--brand-amber-soft);
+  border: 2px solid #fcd34d;
+  box-shadow: 0 2px 0 #f59e0b;
 }
 
 .stat-chip-streak {
   color: var(--brand-rose-ink);
   background: var(--brand-rose-soft);
+  border: 2px solid #fda4af;
+  box-shadow: 0 2px 0 #f43f5e;
 }
 
 .sound-btn {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  border: 0;
-  background: transparent;
+  border: 2px solid var(--card-rim);
+  background: #ffffff;
+  box-shadow: 0 2px 0 var(--card-lip);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--ink-secondary);
-  transition: background-color var(--dur-fast), color var(--dur-fast);
+  transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
 }
 
 .sound-btn:hover {
-  background: var(--bg-muted);
+  background: #fef9e7;
   color: var(--ink-primary);
+  transform: translateY(-1px);
+}
+
+.sound-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
 }
 
 .app-main {
@@ -149,7 +165,7 @@
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: 28px 24px 56px;
+  padding: 24px 24px 56px;
 }
 
 .app-footer {
@@ -158,18 +174,19 @@
   margin: 0 auto;
   padding: 18px 24px 32px;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
+  font-weight: 700;
   color: var(--ink-muted);
-  border-top: 1px solid var(--border-hairline);
+  border-top: 2px dashed rgba(203, 213, 225, 0.85);
 }
 
 .mobile-nav {
   display: none;
 }
 
-@media (max-width: 820px) {
+@media (max-width: 900px) {
   .app-header {
-    height: 58px;
+    height: 60px;
   }
 
   .header-nav {
@@ -177,17 +194,17 @@
   }
 
   .header-inner {
-    padding: 0 16px;
+    padding: 0 14px;
     gap: 8px;
   }
 
   .brand-title {
-    font-size: 0.98rem;
+    font-size: 1rem;
   }
 
   .brand-logo {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
   }
 
   .header-stats {
@@ -200,7 +217,7 @@
   }
 
   .app-main {
-    padding: 18px 16px 96px;
+    padding: 16px 14px 96px;
   }
 
   .app-footer {
@@ -210,37 +227,38 @@
   .mobile-nav {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 4px;
+    gap: 5px;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 45;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 253, 245, 0.96);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border-top: 1px solid var(--border-hairline);
+    border-top: 2px solid var(--card-rim);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
   }
 
   .mobile-nav .nav-tab {
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     padding: 6px 4px;
     min-height: 52px;
-    border-radius: 14px;
-    font-size: 0.7rem;
+    border-radius: 16px;
+    font-size: 0.72rem;
     justify-content: center;
   }
 
   .mobile-nav .nav-tab.is-active {
-    background: var(--brand-green-soft);
-    color: var(--brand-green-ink);
-    box-shadow: none;
+    background: var(--brand-green);
+    color: #ffffff;
+    box-shadow: 0 3px 0 var(--brand-green-lip);
+    transform: none;
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 440px) {
   .stat-chip-streak .stat-label-text {
     display: none;
   }
